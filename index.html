@@ -1122,6 +1122,7 @@ nav.abas button{font-size:11px}
 @keyframes nttNeve{to{transform:translateY(50%)}}
 .ntt-topo,.ntt-corpo{position:relative;z-index:3}
 .ntt-dir{display:flex;align-items:center;gap:8px}.ntt-info{width:38px;height:38px;border-radius:50%;border:1.5px solid #ffd23f;background:rgba(0,0,0,.45);color:#ffd23f;font:italic 900 20px Georgia,serif;cursor:pointer;box-shadow:0 0 10px rgba(255,210,63,.35)}
+.ntt-modos{display:flex;gap:8px;justify-content:center;margin:0 0 12px}.ntt-modos button{min-width:120px;padding:8px 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.5);color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center}.ntt-modos button b{font-size:16px}.ntt-modos button small{font-size:11.5px;opacity:.8}.ntt-modos button.on{border-color:#ffd23f;background:rgba(255,210,63,.22);box-shadow:0 0 12px rgba(255,210,63,.45)}.ntt-modos button.tranc{opacity:.6}
 .nt-info-h{margin:14px 0 2px}.nt-seta{margin-left:auto;font-size:24px;color:#ffd23f}
 .ntt-topo{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:10px 0 12px}
 .ntt-volta{width:40px;height:40px;border-radius:12px;border:1.5px solid rgba(255,210,63,.5);background:rgba(0,0,0,.4);color:#fff;font-size:24px;line-height:1;cursor:pointer}
@@ -5343,7 +5344,7 @@ function abrirSeletorCor(inp){
 }
 document.addEventListener("click",ev=>{const i=ev.target.closest&&ev.target.closest('input[type="color"]');if(!i)return;ev.preventDefault();abrirSeletorCor(i)},true);
 /* app instalado: confere se o site tem versão nova e recarrega (o número é trocado pelo publicar-site.sh) */
-const VERSAO="1795873674";
+const VERSAO="1795886528";
 function versaoOk(){if(CARGA.verOk)return;CARGA.verOk=true;if(abertura&&CARGA.intro)render()} // 02/11: a logo só aparece depois de conferir a versão (sem logo dobrada)
 function checarVersao(){
   if(VERSAO.startsWith("__")||!/^https?:/.test(location.protocol)){versaoOk();return}
@@ -7225,8 +7226,12 @@ function natalMed(T){return Math.round(T.jog.reduce((a,j)=>a+j[2],0)/11)}
 const NATAL_ESC={r9:"img/natal-esc-r9.png",bra70:"img/natal-esc-bra70.png",bra02:"img/natal-esc-bra02.png"}; // escudos feitos para o evento (Barça e Real usam o real)
 function natalEscudo(T){if(NATAL_ESC[T.k])return {img:NATAL_ESC[T.k]};const ei=T.escR&&typeof ESCUDOS_IMG!=="undefined"&&ESCUDOS_IMG[T.escR];return ei?{img:ei}:{forma:2,estampa:T.k==="r9"?0:9,c1:T.c1,c2:T.c2,c3:T.k==="r9"?"#ffd23f":"#002776"}}
 function natalEsc(T,px){return escudoSVG(natalEscudo(T),T.sigla,px,T.sigla)}
-function natalFeitos(k){const N=perfil().natal||{};return N[k]||[0,0,0]}
-function natalTotal(){return NATAL.reduce((a,T)=>a+natalFeitos(T.k).filter(Boolean).length,0)}
+/* 28/11: modos Fácil (força de Série A, Lionetas pela metade, progresso em perfil().natalF) e Difícil (perfil().natal, abre com os 15 do Fácil) */
+function natalFacilOk(){return natalTotal("f")>=15}
+function natalModo(){return perfil().natalModo==="d"&&natalFacilOk()?"d":"f"}
+function natalFeitos(k,m){m=m||natalModo();const P=perfil(),N=(m==="d"?P.natal:P.natalF)||{};return N[k]||[0,0,0]}
+function natalTotal(m){return NATAL.reduce((a,T)=>a+natalFeitos(T.k,m).filter(Boolean).length,0)}
+function natalLi(v,m){return (m||natalModo())==="f"?Math.round(v/2):v}
 /* números da partida do evento */
 function natalPosse(V,F){const me=V.lado,o=me==="h"?"a":"h",mid=s=>{const L=V.L[s],sl=FORMACOES[L.form].s;return L.xi.filter((id,i)=>id!=null&&(sl[i]==="VOL"||sl[i]==="MEI")).length};
   const gm=gritoAtivo(V.L[me]),perde=me==="h"?V.ga-V.gh:V.gh-V.ga,c=G.clubs[V.L[o].cid]||{};
@@ -7243,8 +7248,8 @@ function natalEstado(d,st,fim){const [t,x]=d,ok=c=>c?2:fim?0:1;
 /* cores da barra de posse do evento: cor principal de cada time (se forem parecidas, o time do evento usa a 2ª cor) */
 function natalCores(T){const c=G.clubs[G.user.club]||{},eu=(c.escudo&&c.escudo.c1)||c.c1||"#1e6bd6",h=x=>parseInt((x||"#000").slice(1,7).padEnd(6,"0"),16),dist=(a,b)=>{const A=h(a),B=h(b);return Math.abs((A>>16)-(B>>16))+Math.abs((A>>8&255)-(B>>8&255))+Math.abs((A&255)-(B&255))};
   return [eu,dist(eu,T.c1)<120?(T.c2||"#ffd23f"):T.c1]}
-function natalDesHTML(V,T,st,fe){return T.des.map((d,j)=>{if(V.m.evDes!=null&&V.m.evDes!==j)return "";const e=natalEstado(d,st,false);return `<div class="nt-ld e${e}"><span>${e===2?"✅":e===0?"❌":"⏳"}</span>${esc(d[2])} <small>+${d[3]}</small>${fe[j]?" <small>⭐</small>":""}</div>`}).join("")}
-function natalFaixa(V){if(!V||!V.m.ev)return "";const T=NATAL.find(t=>t.k===V.m.ev),st=natalStats(V),fe=natalFeitos(T.k),[ca,cb]=natalCores(T);
+function natalDesHTML(V,T,st,fe){return T.des.map((d,j)=>{if(V.m.evDes!=null&&V.m.evDes!==j)return "";const e=natalEstado(d,st,false);return `<div class="nt-ld e${e}"><span>${e===2?"✅":e===0?"❌":"⏳"}</span>${esc(d[2])} <small>+${natalLi(d[3],V.m.evModo)}</small>${fe[j]?" <small>⭐</small>":""}</div>`}).join("")}
+function natalFaixa(V){if(!V||!V.m.ev)return "";const T=NATAL.find(t=>t.k===V.m.ev),st=natalStats(V),fe=natalFeitos(T.k,V.m.evModo||"d"),[ca,cb]=natalCores(T);
   return `<div class="nt-live" id="lv-natal"><small class="nt-pt">Posse de bola</small><div class="nt-lp" style="--ca:${ca};--cb:${cb}">${marcaDe(G.clubs[G.user.club],30)}<b class="num nt-pa">${st.posse}%</b><i><em style="width:${st.posse}%"></em></i><b class="num nt-pb">${100-st.posse}%</b>${natalEsc(T,30)}</div>
     <div class="nt-lds">${natalDesHTML(V,T,st,fe)}</div></div>`}
 /* monta a partida: clube temporário com os 11 lendários, força relativa ao seu time */
@@ -7259,18 +7264,22 @@ function natalMontar(i,dj){const T=NATAL[i];if(!T)return "Time não encontrado."
   const xiU=(G.user.cmd||"tec")==="tec"?melhorXI(uid,G.user.form):G.user.lineup,uF=forcasCfg(xiU,G.user.form,G.user.est,uid),eF=forcasCfg(ids,T.form,T.est,AMG_CID);
   // 24/11: ataque com "dia" — na maioria dos jogos inspirado (+5), às vezes normal, às vezes num dia ruim (−4): só defesa muito boa segura
   const NJ=(perfil().natal||{}).jt||{},r=NJ[T.k]?Math.random():0,dia=r<.4?5:r<.7?1:-6,evDia=r<.4?"insp":r<.7?"normal":"ruim"; // 24/11: 40% inspirado, 30% normal, 30% dia ruim
-  c.evA=uF.def-eF.att+T.dA+dia;c.evD=uF.att-eF.def+T.dD;
-  G.amgM={tipo:"A",h:uid,a:AMG_CID,neutro:true,ko:false,econ:eRec(userTier()),rot:`🎄 Feliz Natal · ${T.nome}`,ev:T.k,evDes:dj>=0?dj:null,evDia,evDest:NATAL_DEST[T.k]};
+  const modo=natalModo();let dEv=evDia;
+  if(modo==="f"){ // Fácil: ataque e defesa = média dos times da 1ª divisão (Série A no Brasil)
+    const L=G.tiers[0].map(id=>G.clubs[id]).filter(x=>x&&!x.user);let sa=0,sd=0;L.forEach(x=>{const f=forcas(x.id);sa+=f.att;sd+=f.def});
+    c.evA=sa/L.length-eF.att;c.evD=sd/L.length-eF.def;dEv="normal"}
+  else{c.evA=uF.def-eF.att+T.dA+dia;c.evD=uF.att-eF.def+T.dD}
+  G.amgM={tipo:"A",h:uid,a:AMG_CID,neutro:true,ko:false,econ:eRec(userTier()),rot:`🎄 Feliz Natal · ${modo==="f"?"Fácil":"Difícil"} · ${T.nome}`,ev:T.k,evModo:modo,evDes:dj>=0?dj:null,evDia:dEv,evDest:NATAL_DEST[T.k]};
   tocou();salvar();return null}
-function concluirNatal(){const V=G.live,T=NATAL.find(t=>t.k===V.m.ev),st=natalStats(V),P=perfil();P.natal=P.natal||{};
-  const fe=(P.natal[T.k]||[0,0,0]).slice(),antes=natalTotal(),novos=[],feitos=[]; // feitos = cumpridos nesta partida (dão Lionetas toda vez); novos = 1ª vez (progresso)
-  const so=V.m.evDes;T.des.forEach((d,j)=>{if((so==null||so===j)&&natalEstado(d,st,true)===2){feitos.push(j);if(!fe[j]){fe[j]=1;novos.push(j)}}});P.natal[T.k]=fe;P.natal.j=(P.natal.j||0)+1;P.natal.jt=P.natal.jt||{};P.natal.jt[T.k]=(P.natal.jt[T.k]||0)+1; // jogos contra cada time (o 1º é sempre com o time inspirado)
-  const xp=XP_AMG[st.gf>st.gs?"v":st.gf<st.gs?"d":"e"]+novos.length*30,bonus=novos.length&&fe.every(Boolean)?NATAL_BONUS:0,moedas=feitos.reduce((a,j)=>a+(T.des[j][3]||0),0)+bonus;
+function concluirNatal(){const V=G.live,T=NATAL.find(t=>t.k===V.m.ev),st=natalStats(V),P=perfil(),modo=V.m.evModo||"d",PK=modo==="d"?"natal":"natalF";P.natal=P.natal||{};P[PK]=P[PK]||{};
+  const fe=(P[PK][T.k]||[0,0,0]).slice(),antes=natalTotal(modo),novos=[],feitos=[]; // feitos = cumpridos nesta partida (dão Lionetas toda vez); novos = 1ª vez (progresso)
+  const so=V.m.evDes;T.des.forEach((d,j)=>{if((so==null||so===j)&&natalEstado(d,st,true)===2){feitos.push(j);if(!fe[j]){fe[j]=1;novos.push(j)}}});P[PK][T.k]=fe;P.natal.j=(P.natal.j||0)+1;P.natal.jt=P.natal.jt||{};P.natal.jt[T.k]=(P.natal.jt[T.k]||0)+1; // jogos contra cada time (o 1º é sempre com o time inspirado)
+  const xp=XP_AMG[st.gf>st.gs?"v":st.gf<st.gs?"d":"e"]+novos.length*30,bonus=novos.length&&fe.every(Boolean)?natalLi(NATAL_BONUS,modo):0,moedas=feitos.reduce((a,j)=>a+natalLi(T.des[j][3]||0,modo),0)+bonus;
   P.lioneta=(P.lioneta||0)+moedas;P.natalGanho=(P.natalGanho||0)+moedas;
-  let emb=0;if(natalTotal()>=15&&!P.natalEmb){P.natalEmb=1;emb=1} // completou os 15: emblema Lenda do Natal
+  let emb=0;if(natalTotal("d")>=15&&!P.natalEmb){P.natalEmb=1;emb=1} // completou os 15: emblema Lenda do Natal
   const lado=V.m.a===AMG_CID?V.sa:V.sh,cont={};(lado||[]).forEach(([id])=>{const p=G.players[id];if(p)cont[p.n]=(cont[p.n]||0)+1});
   const top=Object.entries(cont).sort((a,b)=>b[1]-a[1])[0],art=top?{n:top[0],g:top[1]}:null; // artilheiro do time do evento (frase do resultado)
-  const r={k:T.k,emb,so,st,novos,feitos,fe,antes,depois:natalTotal(),xp,moedas,bonus,eu:G.clubs[G.user.club].short,euN:G.clubs[G.user.club].name,art};
+  const r={k:T.k,emb,so,st,novos,feitos,fe,antes,modo,depois:natalTotal(modo),xp,moedas,bonus,eu:G.clubs[G.user.club].short,euN:G.clubs[G.user.club].name,art};
   G.live=null;limparAmigo();somarXP(xp);salvar();return r}
 /* 24/11: frases engraçadas na tela de resultado do evento ({eu}=seu time, {n}=artilheiro deles, {g}=gols dele, {t}=time do evento, {p}=placar) */
 const NATAL_FRASES={
@@ -7338,7 +7347,7 @@ function modalResNatal(r){const T=NATAL.find(t=>t.k===r.k),st=r.st,v=st.gf>st.gs
     ${(()=>{const fl=st.gf<st.gs&&!r.feitos.length&&Math.random()<.6?natalFala(r):null;if(fl){const ft=natalFoto(fl.n,r.k);
       return `<div class="nt-frase nt-fala">${ft?`<img src="${ft}" alt="">`:`<span>🗣️</span>`}<div><b>${esc(fl.n)}</b><p>“${esc(fl.f)}”</p></div></div>`}const f=natalFrase(r);return f?`<div class="nt-frase${st.gf>st.gs||r.feitos.length?" boa":""}"><span>${st.gf>st.gs?"🎉":r.feitos.length?"🎁":st.gf<st.gs?"😂":"🤝"}</span><p>“${esc(f)}”</p></div>`:""})()}
     <h3>${r.so!=null?(r.feitos.length?"Desafio cumprido!":"Desafio não cumprido desta vez"):r.feitos.length?`${r.feitos.length} desafio${r.feitos.length>1?"s":""} cumprido${r.feitos.length>1?"s":""} nesta partida!`:"Nenhum desafio cumprido desta vez"}</h3>
-    <div class="nt-des">${T.des.map((d,j)=>r.so!=null&&r.so!==j?"":`<div class="nt-di${r.fe[j]?" on":""}${r.novos.includes(j)?" novo":""}"><span>${r.fe[j]?"✅":"⬜"}</span><p>${esc(d[2])}</p>${r.novos.includes(j)?"<em>NOVO</em>":r.feitos.includes(j)?"<em>DE NOVO</em>":""}${r.feitos.includes(j)?`<b class="nt-li num">+${d[3]}${icoLioneta(16)}</b>`:""}</div>`).join("")}</div>
+    <div class="nt-des">${T.des.map((d,j)=>r.so!=null&&r.so!==j?"":`<div class="nt-di${r.fe[j]?" on":""}${r.novos.includes(j)?" novo":""}"><span>${r.fe[j]?"✅":"⬜"}</span><p>${esc(d[2])}</p>${r.novos.includes(j)?"<em>NOVO</em>":r.feitos.includes(j)?"<em>DE NOVO</em>":""}${r.feitos.includes(j)?`<b class="nt-li num">+${natalLi(d[3],r.modo)}${icoLioneta(16)}</b>`:""}</div>`).join("")}</div>
     ${r.bonus?`<p class="nt-ok">🏅 Você completou os 3 desafios do ${esc(T.nome)}! Bônus de ${r.bonus} Lionetas</p>`:""}
     ${r.emb?`<div class="nt-emb"><img src="img/natal-emblema.png" alt=""><b>Emblema desbloqueado!</b><small>LENDA DO NATAL · você completou os 15 desafios</small></div>`:""}
     ${r.moedas?`<div class="nt-premio"><i class="nt-premio-raios"></i>${icoLioneta(96)}<b class="num">+${r.moedas}</b><small>Lionetas</small></div>`:""}
@@ -7383,14 +7392,17 @@ function telaNatal(){if(!reLiberado()||!G||!G.user){aba="jogar";return telaInici
     <div class="ntt-capa-pe"><p>Enfrente 5 times lendários, cumpra desafios e ganhe Lionetas para trocar por prêmios.</p><b class="ntt-carr">Carregando<i>.</i><i>.</i><i>.</i></b></div></div>`}
   return `<div class="ntt ntt-sala"><div class="ntt-fundo ntt-img" style="background-image:url(img/natal-sala.jpg)" aria-hidden="true"><i class="ntt-neve n2"></i></div>
     ${topo}<p class="ntt-conta">${natalAcabou()?"🎄 Evento encerrado":`⏳ Termina em <b class="num" id="ntt-conta">${natalFalta()}</b>`}</p>
-    <div class="ntt-corpo">${natalAcabou()?`<div class="ntt-fim"><b>O Evento Feliz Natal acabou!</b><small>Obrigado por jogar. Suas Lionetas ainda podem ser usadas na Loja.</small></div>`:`<button class="ntt-jogar" data-a="ntsortear">JOGAR</button><small class="ntt-sub">Sorteie um time lendário e um desafio valendo Lionetas</small>`}</div>
+    <div class="ntt-corpo">${natalAcabou()?`<div class="ntt-fim"><b>O Evento Feliz Natal acabou!</b><small>Obrigado por jogar. Suas Lionetas ainda podem ser usadas na Loja.</small></div>`:`${natalModosHTML()}<button class="ntt-jogar" data-a="ntsortear">JOGAR</button><small class="ntt-sub">Sorteie um time lendário e um desafio valendo Lionetas</small>`}</div>
     <nav class="ntt-ics">${[["ntloja","loja","Loja"],["nttimes","times","Times"],["ntregras","info","Regras"],["ntpremios","premios","Conquistas"]].map(([a,i,n])=>`<button data-a="${a}"><img src="img/ntic-${i}.png" alt=""><b>${n}</b></button>`).join("")}</nav></div>`}
+function natalModosHTML(){const m=natalModo(),ok=natalFacilOk(),tf=natalTotal("f");
+  return `<div class="ntt-modos"><button class="${m==="f"?"on":""}" data-a="ntmodo" data-v="f"><b>Fácil</b><small>${tf}/15</small></button><button class="${m==="d"?"on":""}${ok?"":" tranc"}" data-a="ntmodo" data-v="d"><b>${ok?"":"🔒 "}Difícil</b><small>${ok?natalTotal("d")+"/15":"Complete o Fácil"}</small></button></div>`}
 /* regras do evento (ícone i da sala) */
 function modalNatalRegras(){modal(`<div class="nt nt-regras"><img class="nt-reg-ic" src="img/ntic-info.png" alt=""><h2 style="margin:0">Como funciona</h2>
-  <ol><li>Toque em <b>JOGAR</b>: o jogo sorteia um dos <b>5 times lendários</b> e um <b>desafio</b> para aquela partida.</li>
+  <ol><li>O evento tem 2 modos. <b>Fácil</b>: os times lendários jogam com a força de um time da Série A e os desafios dão metade das Lionetas. <b>Difícil</b>: os times jogam no auge, quase invencíveis, e dão as Lionetas completas. O Difícil abre quando você cumpre os 15 desafios do Fácil.</li>
+  <li>Toque em <b>JOGAR</b>: o jogo sorteia um dos <b>5 times lendários</b> e um <b>desafio</b> para aquela partida.</li>
   <li>Você enfrenta o time lendário com o <b>time da sua carreira</b>. A partida do evento não cansa nem machuca seus jogadores.</li>
-  <li>Cumpriu o desafio? Ganha de <b>50 a 150 Lionetas</b> ${icoLioneta(16)}, conforme a dificuldade, <b>toda vez</b> que cumprir. Jogue quantas vezes quiser.</li>
-  <li>Cada time tem <b>3 desafios</b> (15 no total). Completar os 3 de um time pela 1ª vez dá <b>+${NATAL_BONUS}</b> Lionetas. Completar os 15 dá o <b>Emblema Lenda do Natal</b> no seu Perfil.</li>
+  <li>Cumpriu o desafio? Ganha de <b>50 a 150 Lionetas</b> ${icoLioneta(16)} no Difícil (25 a 75 no Fácil), conforme o desafio, <b>toda vez</b> que cumprir. Jogue quantas vezes quiser.</li>
+  <li>Cada time tem <b>3 desafios</b> (15 no total). Completar os 3 de um time pela 1ª vez dá <b>+${natalLi(NATAL_BONUS)}</b> Lionetas. Completar os 15 do Difícil dá o <b>Emblema Lenda do Natal</b> no seu Perfil.</li>
   <li>Na <b>Loja</b>, troque Lionetas por: foto do Messi para o perfil, pacote Lenda, jogador Prime, técnico lenda e pontos de atributo.</li>
   <li>Os times são quase invencíveis: use os comandos do técnico, a formação e o estilo certos para cada desafio.</li>
   <li>O evento termina em <b>01/01/2027</b>. As Lionetas que sobrarem ainda podem ser usadas na Loja.</li></ol>
@@ -7401,7 +7413,7 @@ function modalNatalRegras(){modal(`<div class="nt nt-regras"><img class="nt-reg-
 function modalNatalPremios(){const P=perfil(),N=P.natal||{},tot=natalTotal(),comp=NATAL.filter(T=>natalFeitos(T.k).every(Boolean)).length;
   modal(`<div class="nt"><img class="nt-reg-ic" src="img/ntic-premios.png" alt=""><h2 style="margin:0">Suas conquistas</h2>
     <div class="nt-geral"><div class="nt-gl"><b>Desafios concluídos</b><span class="num">${tot}/15</span></div><div class="nt-barra"><i style="width:${tot/15*100}%"></i></div></div>
-    <div class="nt-emb${P.natalEmb?"":" off"}"><img src="img/natal-emblema.png" alt=""><b>Emblema Lenda do Natal</b><small>${P.natalEmb?"Conquistado! Já está no seu Perfil.":`Complete os 15 desafios para ganhar (${tot}/15)`}</small></div>
+    <div class="nt-emb${P.natalEmb?"":" off"}"><img src="img/natal-emblema.png" alt=""><b>Emblema Lenda do Natal</b><small>${P.natalEmb?"Conquistado! Já está no seu Perfil.":`Complete os 15 desafios do modo Difícil (${natalTotal("d")}/15)`}</small></div>
     <div class="nt-cq"><div><b class="num">${N.j||0}</b><small>partidas no evento</small></div><div><b class="num">${comp}/5</b><small>times completos</small></div><div><b class="num">${P.natalGanho||0}</b><small>Lionetas ganhas</small></div><div><b class="num">${P.natalCompras||0}</b><small>compras na loja</small></div></div>
     <div class="nt-times">${NATAL.map((T,i)=>{const fe=natalFeitos(T.k),n=fe.filter(Boolean).length;return `<button class="nt-card${n===3?" full":""}" data-a="ntver" data-v="${i}" style="--c1:${T.c1};--c2:${T.c2}"><span class="nt-ce">${natalEsc(T,34)}</span><span class="nt-ct"><b>${esc(T.nome)}</b></span><span class="nt-dots"><span>${[0,1,2].map(j=>`<i class="${fe[j]?"on":""}"></i>`).join("")}</span><small class="num">${n}/3</small></span></button>`}).join("")}</div>
     <div class="botoes"><button class="btn prim" data-a="fechar">Fechar</button></div></div>`);natalFolha()}
@@ -7417,7 +7429,7 @@ function natalCard(T){return `<div class="ntc" style="--c1:${T.c1};--c2:${T.c2};
 function natalRoleta(){const [i,j]=natalSortear(),T=NATAL[i],d=T.des[j],V=7,seq=[];for(let v=0;v<V;v++)NATAL.forEach(t=>seq.push(t));seq.push(...NATAL.slice(0,i+2));const alvo=V*NATAL.length+i;
   modal(`<div class="nt nt-sort"><p class="nt-tag">🎲 Sorteando o desafio...</p>
     <div class="ntr"><div class="ntr-trilho" id="ntr">${seq.map(t=>natalCard(t)).join("")}</div><i class="ntr-seta"></i></div>
-    <div class="nt-sort-r" id="nt-sr" hidden><div class="nt-di on nt-sort-d"><span>🎯</span><p>${esc(d[2])}</p><b class="nt-li num">+${d[3]}${icoLioneta(18)}</b></div>
+    <div class="nt-sort-r" id="nt-sr" hidden><div class="nt-di on nt-sort-d"><span>🎯</span><p>${esc(d[2])}</p><b class="nt-li num">+${natalLi(d[3])}${icoLioneta(18)}</b></div>
       <p class="nt-dica">💡 ${esc(T.dica)}</p>
       <div class="botoes"><button class="btn" data-a="ntver" data-v="${i}">Ver escalação</button><button class="btn prim" data-a="ntjogar" data-v="${i}:${j}">⚽ Jogar</button></div>
       <button class="btn mini nt-outro" data-a="fechar">‹ Voltar</button></div></div>`);natalFolha();
@@ -7429,7 +7441,7 @@ function modalNatal(){const tot=natalTotal();
   modal(`<div class="nt"><div class="nt-topo"><i class="nt-luzes"></i><p class="nt-tag">🎄 Evento especial</p><h2>Feliz Natal</h2><p>Supere os desafios e ganhe prêmios lendários</p></div>
     <div class="nt-geral"><div class="nt-gl"><b>Progresso do evento</b><span class="num">${tot}/15 desafios</span></div><div class="nt-barra"><i style="width:${tot/15*100}%"></i></div>
       <div class="nt-saldo">${icoLioneta(54)}<div><small>Suas Lionetas</small><b class="num">${lionetas()}</b></div><button class="btn prim mini" data-a="ntloja">🛍️ Loja</button></div>
-      <p class="nt-def">Cada desafio dá Lionetas <b>toda vez</b> que você cumprir · completar os 3 de um time pela 1ª vez dá +${NATAL_BONUS}</p></div>
+      <p class="nt-def">Cada desafio dá Lionetas <b>toda vez</b> que você cumprir · completar os 3 de um time pela 1ª vez dá +${natalLi(NATAL_BONUS)}</p></div>
     <div class="nt-times">${NATAL.map((T,i)=>{const fe=natalFeitos(T.k),n=fe.filter(Boolean).length;
       return `<button class="nt-card${n===3?" full":""}" data-a="ntver" data-v="${i}" style="--c1:${T.c1};--c2:${T.c2}"><span class="nt-ce">${natalEsc(T,38)}</span><span class="nt-ct"><b>${esc(T.nome)}</b><small>${T.form} · força média <b class="num">${natalMed(T)}</b></small></span>
         <span class="nt-dots"><span>${[0,1,2].map(j=>`<i class="${fe[j]?"on":""}"></i>`).join("")}</span><small class="num">${n}/3</small></span></button>`}).join("")}</div>
@@ -7444,8 +7456,8 @@ function modalNatalTime(i){const T=NATAL[i],P=POS_FORM[T.form],fe=natalFeitos(T.
     <div class="r9-campo"><i class="r9-linhas"></i>${T.jog.map((j,k)=>{const [d,l]=P[k],f=natalFoto(j[0],T.k);
       return `<button class="r9-card dia" data-a="ntjog" data-v="${i}:${k}" style="--d:${(k*.27).toFixed(2)}s;left:${(l*100).toFixed(1)}%;top:${topo(k).toFixed(1)}%"><span class="r9-ov num">${j[2]}</span><span class="r9-f">${f?`<img src="${f}" alt="">`:"★"}</span><i class="dia-tag">PRIME</i><b>${esc(natalCurto(j[0]))}</b><small>${j[1]} ${R9_BAND[j[4]]||""}</small></button>`}).join("")}</div>
     ${NT_TI?`<div class="nt-geral"><div class="nt-gl"><b>Desafios deste time</b><span class="num">${n}/3</span></div><div class="nt-barra"><i style="width:${n/3*100}%"></i></div>
-      <div class="nt-des">${T.des.map((d,j)=>`<div class="nt-di${fe[j]?" on":""}"><span>${fe[j]?"✅":"⬜"}</span><p>${esc(d[2])}</p><b class="nt-li num">${d[3]}${icoLioneta(16)}</b></div>`).join("")}</div>
-      <p class="nt-def">🏅 Bônus por completar os 3: ${n===3?"<b>conquistado!</b>":`+${NATAL_BONUS} ${icoLioneta(14)}`}</p></div>
+      <div class="nt-des">${T.des.map((d,j)=>`<div class="nt-di${fe[j]?" on":""}"><span>${fe[j]?"✅":"⬜"}</span><p>${esc(d[2])}</p><b class="nt-li num">${natalLi(d[3])}${icoLioneta(16)}</b></div>`).join("")}</div>
+      <p class="nt-def">🏅 Bônus por completar os 3: ${n===3?"<b>conquistado!</b>":`+${natalLi(NATAL_BONUS)} ${icoLioneta(14)}`}</p></div>
     <p class="nt-dica">Em cada partida contra este time, 1 desafio é sorteado. Cumpriu, ganhou as Lionetas dele.</p>`:""}
     <div class="botoes">${NT_TI?`<button class="btn" data-a="ntregras">‹ Voltar</button>`:""}<button class="btn prim" data-a="ntsortear">⚽ Jogar</button></div></div>`);natalFolha()}
 function modalNatalJog(i,k){const T=NATAL[i],p=natalJog(T,k),f=natalFoto(p.n,T.k);
@@ -11580,6 +11592,7 @@ if(v!=="tabela"){}window.scrollTo(0,0);break;
     case "ntsair":aba="jogar";window.scrollTo(0,0);render();return;
     case "nttimes":modalNatal();return;
     case "ntsortear":if(natalAcabou()){toastErro("O Evento Feliz Natal acabou.");return}if(!G||!G.user){toastErro("Crie uma carreira primeiro.");return}try{somLancamento();vibrar("premio")}catch(e){}if(aba!=="natal"){fecharModal();aba="natal";NT_FASE="sala";window.scrollTo(0,0);render()}natalRoleta();return; // sorteia (na sala de entrada)
+    case "ntmodo":if(v==="d"&&!natalFacilOk()){toastErro(`Complete os 15 desafios do modo Fácil para abrir o Difícil (${natalTotal("f")}/15).`);return}perfil().natalModo=v;salvar();render();return;
     case "ntver":NT_TI=0;modalNatalTime(+v);return;
     case "ntinfot":NT_TI=1;modalNatalTime(+v);return;
     case "ntloja":modalNatalLoja();return;
