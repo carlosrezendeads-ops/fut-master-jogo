@@ -5354,7 +5354,7 @@ function abrirSeletorCor(inp){
 }
 document.addEventListener("click",ev=>{const i=ev.target.closest&&ev.target.closest('input[type="color"]');if(!i)return;ev.preventDefault();abrirSeletorCor(i)},true);
 /* app instalado: confere se o site tem versão nova e recarrega (o número é trocado pelo publicar-site.sh) */
-const VERSAO="1795909238";
+const VERSAO="1795909439";
 function versaoOk(){if(CARGA.verOk)return;CARGA.verOk=true;if(abertura&&CARGA.intro)render()} // 02/11: a logo só aparece depois de conferir a versão (sem logo dobrada)
 function checarVersao(){
   if(VERSAO.startsWith("__")||!/^https?:/.test(location.protocol)){versaoOk();return}
@@ -11109,6 +11109,11 @@ function leiRevelar(){const R=LEI.rod;clearInterval(LEI.tm);R.fase="revela";R.pa
 function leiVender(i,v,dado){const R=LEI.rod,c=LEI.cs[i],j=LEI_JOG[R.ji],k=LEI_FORM[c.form].findIndex((p,s)=>p===j[1]&&!c.slots[s]);c.slots[k]=j;(c.pago=c.pago||[])[k]=v;c.din-=v;R.fase=dado?"dado":"vendido";R.venc=i;R.preco=v;
   LEI.fala=dado?`${j[0]} chegou ao time ${i===0?"seu":"de "+c.nome}!`:`VENDIDO! ${j[0]} para ${i===0?"você":c.nome} por ${leiR(v)}!`;if(i===0){try{somDinheiro()}catch(e){}try{vibrar("premio")}catch(e){}}leiRedesenha();
   setTimeout(()=>{if(LEI.rod===R)leiProxima()},dado?1100:2600)}
+/* 28/11: fala da Leila aparece letra por letra (rápido); sobrevive aos redesenhos da sala */
+let LEI_TW={f:null,n:0};const leiPlano=f=>{const d=document.createElement("div");d.innerHTML=f;return d.textContent};
+function leiFalaVis(){const f=LEI.fala||"";if(LEI_TW.f!==f)LEI_TW={f,n:0};const p=leiPlano(f);return LEI_TW.n>=p.length?f:esc(p.slice(0,LEI_TW.n))}
+setInterval(()=>{if(typeof aba==="undefined"||aba!=="leilao"||typeof LEI==="undefined")return;const el=document.getElementById("lei-fala");if(!el)return;const f=LEI.fala||"";if(LEI_TW.f!==f)LEI_TW={f,n:0};
+  const p=leiPlano(f);if(LEI_TW.n>=p.length)return;LEI_TW.n=Math.min(p.length,LEI_TW.n+2);if(LEI_TW.n>=p.length)el.innerHTML=f;else el.textContent=p.slice(0,LEI_TW.n)},28);
 function leiRedesenha(){if(aba==="leilao")render()}
 /* partidas: todos contra todos (só ida). Cada jogo sai de uma semente (LEI.seed + rodada/jogo):
    gerado 1 vez e igual em qualquer aparelho (no online o anfitrião manda a semente) */
@@ -11222,7 +11227,7 @@ function leiSala(){const cs=LEI.cs,R=LEI.rod,n=cs.length,eu=cs[0],areas={2:["t2"
   const op=cs.slice(1).map((_,k)=>[k+1,areas[k]]),top=op.filter(x=>x[1][0]==="t").map(x=>leiCardComp(x[0],x[1])).join(""),L=op.find(x=>x[1]==="l"),Rr=op.find(x=>x[1]==="r");
   const j=R&&LEI_JOG[R.ji],[bg,fg]=j?LEI_COR[j[1]]:["",""],f=j&&leiFotoSrc(j[0]);
   const alvo=R&&R.fase==="voa"?(R.venc===0?"b":(op.find(x=>x[0]===R.venc)||[0,"t2"])[1]):"",VOA={b:"0px,260px",t1:"-130px,-230px",t2:"0px,-240px",t3:"130px,-230px",l:"-170px,-40px",r:"170px,-40px"};
-  const centro=`<div class="lei-centro"><div class="lei-leila"><img src="img/leilao-leila.jpg" alt="Leila"><p id="lei-fala">${LEI.fala||""}</p></div>
+  const centro=`<div class="lei-centro"><div class="lei-leila"><img src="img/leilao-leila.jpg" alt="Leila"><p id="lei-fala">${leiFalaVis()}</p></div>
     ${j?`<div class="lei-card${R.fase==="vendido"?" vendido":""}${alvo?" voa":""}"${alvo?` style="--voa:translate(${VOA[alvo]})"`:""}><span class="lei-pos" style="background:${bg};color:${fg}">${j[1]}</span><span class="lei-nota num">${j[2]}</span><div class="lei-cfoto">${f?`<img src="${f}" alt="">`:`<b>${esc(leiIni(j[0]))}</b>`}</div><b class="lei-cnome">${esc(j[0])}</b><small>${LEI_POSN[j[1]]}${R.desemp?" · DESEMPATE":""}</small>${R.fase==="vendido"?`<div class="lei-martelo">🔨</div><div class="lei-selo">VENDIDO<small>${esc(R.venc===0?"para você":cs[R.venc].nome)} · ${leiR(R.preco)}</small></div>`:""}</div>
       ${R.fase==="lance"?`<div class="lei-tempo"><b class="num" id="lei-seg">${Math.max(0,Math.ceil((LEI_T-(Date.now()-R.t0))/1000))}</b><div><i id="lei-barra" style="width:${Math.max(0,(LEI_T-(Date.now()-R.t0))/LEI_T*100)}%"></i></div></div>`:""}`:`<div class="lei-espera">${LEI.fase==="sala"?`<b>Aguardando jogadores...</b>${cs.map(c=>`<span>${c.bot?"🤖":"👤"} ${esc(c.nome)} ✔</span>`).join("")}`:""}</div>`}</div>`;
   const euPart=R&&R.part.includes(0),meu=R&&R.lances[0],max=leiMax(eu);
