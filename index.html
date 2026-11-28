@@ -5350,7 +5350,7 @@ function abrirSeletorCor(inp){
 }
 document.addEventListener("click",ev=>{const i=ev.target.closest&&ev.target.closest('input[type="color"]');if(!i)return;ev.preventDefault();abrirSeletorCor(i)},true);
 /* app instalado: confere se o site tem versão nova e recarrega (o número é trocado pelo publicar-site.sh) */
-const VERSAO="1795908141";
+const VERSAO="1795908678";
 function versaoOk(){if(CARGA.verOk)return;CARGA.verOk=true;if(abertura&&CARGA.intro)render()} // 02/11: a logo só aparece depois de conferir a versão (sem logo dobrada)
 function checarVersao(){
   if(VERSAO.startsWith("__")||!/^https?:/.test(location.protocol)){versaoOk();return}
@@ -7237,6 +7237,7 @@ function natalFacilOk(){try{if((conta()&&conta().id==="7HMHTR")||localStorage.ge
 function natalModo(){return perfil().natalModo==="d"&&natalFacilOk()?"d":"f"}
 function natalFeitos(k,m){m=m||natalModo();const P=perfil(),N=(m==="d"?P.natal:P.natalF)||{};return N[k]||[0,0,0]}
 function natalTotal(m){return NATAL.reduce((a,T)=>a+natalFeitos(T.k,m).filter(Boolean).length,0)}
+function natalModoVer(){return G&&G.amgM&&G.amgM.ev?(G.amgM.evModo||"d"):natalModo()} // 28/11: cor dos cards = modo da partida montada (pré-jogo) ou o escolhido
 function natalLi(v,m){return (m||natalModo())==="f"?Math.round(v/2):v}
 /* números da partida do evento */
 function natalPosse(V,F){const me=V.lado,o=me==="h"?"a":"h",mid=s=>{const L=V.L[s],sl=FORMACOES[L.form].s;return L.xi.filter((id,i)=>id!=null&&(sl[i]==="VOL"||sl[i]==="MEI")).length};
@@ -7368,7 +7369,7 @@ function natalVoar(ganho){const alvo=document.querySelector(".ntt-li");if(!alvo|
     const x0=innerWidth/2+(Math.random()-.5)*90,y0=innerHeight*.55+(Math.random()-.5)*90;c.style.left=x0+"px";c.style.top=y0+"px";document.body.appendChild(c);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${tx-x0}px,${ty-y0}px) scale(.6) rotate(360deg)`}));
     setTimeout(()=>{c.remove();b.textContent=k===n-1?fim:Math.round(ini+ganho*(k+1)/n);alvo.classList.remove("pulsa");void alvo.offsetWidth;alvo.classList.add("pulsa");if(k%3===0||k===n-1)try{somDinheiro()}catch(e){}},480)},k*85)}
-function natalFolha(){const fo=document.querySelector(".veu .folha");if(fo){fo.classList.add("folha-natal");fo.classList.toggle("folha-loja",!!fo.querySelector(".nt-loja"));fo.classList.toggle("nt-dif",natalModo()==="d"&&!fo.querySelector(".nt-loja")); // 28/11: Difícil = visual roxo
+function natalFolha(){const fo=document.querySelector(".veu .folha");if(fo){fo.classList.add("folha-natal");fo.classList.toggle("folha-loja",!!fo.querySelector(".nt-loja"));fo.classList.toggle("nt-dif",natalModoVer()==="d"&&!fo.querySelector(".nt-loja")); // 28/11: Difícil = visual roxo
   const lj=fo.querySelector(".nt-loja");if(lj&&!lj.querySelector(".nt-estrelas")){ // 24/11: estrelinhas piscando por cima da arte (camada presa à janela, não rola)
     const st=[[7,4],[92,3],[4,30],[96,40],[5,56],[95,57],[8,80],[93,78],[10,95],[89,96],[30,2],[70,2],[50,98],[2,12],[98,20],[3,70],[97,88],[25,97],[75,97]];
     const w=document.createElement("div");w.className="nt-estrelas";w.innerHTML=`<div>${st.map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;--d:${(i*.37)%2.4}s;--t:${i%3?9:15}px"></i>`).join("")}</div>`;lj.prepend(w);w.firstChild.style.height=fo.clientHeight+"px"}}}
@@ -7460,21 +7461,21 @@ function modalNatalTime(i){const T=NATAL[i],P=POS_FORM[T.form],fe=natalFeitos(T.
   const topo=k=>nr>1?90-row[k]*80/(nr-1):50;
   modal(`<div class="r9 nt"><p class="r9-tag">🎄 Feliz Natal · Desafio</p><h2 class="r9-tit">${esc(T.nome)}</h2><p class="r9-sub">${esc(T.sub)}<br>${T.form} · técnico ${esc(T.tec)} · força média <b class="num">${natalMed(T)}</b></p>
     <div class="r9-campo"><i class="r9-linhas"></i>${T.jog.map((j,k)=>{const [d,l]=P[k],f=natalFoto(j[0],T.k);
-      return `<button class="r9-card dia${natalModo()==="f"?" ouro":""}" data-a="ntjog" data-v="${i}:${k}" style="--d:${(k*.27).toFixed(2)}s;left:${(l*100).toFixed(1)}%;top:${topo(k).toFixed(1)}%"><span class="r9-ov num">${j[2]}</span><span class="r9-f">${f?`<img src="${f}" alt="">`:"★"}</span><i class="dia-tag">PRIME</i><b>${esc(natalCurto(j[0]))}</b><small>${j[1]} ${R9_BAND[j[4]]||""}</small></button>`}).join("")}</div>
-    ${NT_TI?`<div class="nt-geral"><div class="nt-gl"><b>Desafios deste time</b><span class="num">${n}/3</span></div><div class="nt-barra"><i style="width:${n/3*100}%"></i></div>
+      return `<button class="r9-card dia${natalModoVer()==="f"?" ouro":""}" data-a="ntjog" data-v="${i}:${k}" style="--d:${(k*.27).toFixed(2)}s;left:${(l*100).toFixed(1)}%;top:${topo(k).toFixed(1)}%"><span class="r9-ov num">${j[2]}</span><span class="r9-f">${f?`<img src="${f}" alt="">`:"★"}</span><i class="dia-tag">PRIME</i><b>${esc(natalCurto(j[0]))}</b><small>${j[1]} ${R9_BAND[j[4]]||""}</small></button>`}).join("")}</div>
+    ${NT_TI===1?`<div class="nt-geral"><div class="nt-gl"><b>Desafios deste time</b><span class="num">${n}/3</span></div><div class="nt-barra"><i style="width:${n/3*100}%"></i></div>
       <div class="nt-des">${T.des.map((d,j)=>`<div class="nt-di${fe[j]?" on":""}"><span>${fe[j]?"✅":"⬜"}</span><p>${esc(d[2])}</p><b class="nt-li num">${natalLi(d[3])}${icoLioneta(16)}</b></div>`).join("")}</div>
       <p class="nt-def">🏅 Bônus por completar os 3: ${n===3?"<b>conquistado!</b>":`+${natalLi(NATAL_BONUS)} ${icoLioneta(14)}`}</p></div>
     <p class="nt-dica">Em cada partida contra este time, 1 desafio é sorteado. Cumpriu, ganhou as Lionetas dele.</p>`:""}
-    <div class="botoes">${NT_TI?`<button class="btn" data-a="ntregras">‹ Voltar</button>`:""}<button class="btn prim" data-a="ntsortear">⚽ Jogar</button></div></div>`);natalFolha()}
+    <div class="botoes">${NT_TI===2?`<button class="btn prim" data-a="fechar">Fechar</button>`:`${NT_TI?`<button class="btn" data-a="ntregras">‹ Voltar</button>`:""}<button class="btn prim" data-a="ntsortear">⚽ Jogar</button>`}</div></div>`);natalFolha()}
 function modalNatalJog(i,k){const T=NATAL[i],p=natalJog(T,k),f=natalFoto(p.n,T.k);
-  modal(`<div class="lc dia${natalModo()==="f"?" ouro":""}"><i class="dia-fa"></i><div class="lc-topo"><span class="lc-selo">◆ PRIME ◆</span><b class="ov ov-lenda num lc-ov">${p.ov}</b></div>
+  modal(`<div class="lc dia${natalModoVer()==="f"?" ouro":""}"><i class="dia-fa"></i><div class="lc-topo"><span class="lc-selo">◆ PRIME ◆</span><b class="ov ov-lenda num lc-ov">${p.ov}</b></div>
     <div class="lc-foto">${f?`<svg viewBox="0 0 100 112" width="150" height="168" aria-hidden="true"><image href="${f}" width="100" height="112"/></svg>`:`<span class="lenda-sel lc-sem">★</span>`}<span class="posb ${p.pos}">${p.pos}</span></div>
     <b class="lc-nome">${esc(p.n)}</b><span class="lc-sub">${R9_BAND[p.nat]||""} · ${esc(T.nome)} · ${p.age} anos</span></div>
     <div class="extrato num lc-ficha"><div><span>Posição</span><span>${posDetalhe(p)}</span></div><div><span>Melhor pé</span><span>${peDe(p)}</span></div>
       <div><span>Habilidades</span><span class="hab-chips">${habilidadesDe(p).map(x=>`<i class="top">${esc(x)}</i>`).join("")}</span></div></div>
     ${passivasJog(p).length?`<h2>★ Passivas de lenda</h2><p class="muted peq" style="margin:0">Valem para o time inteiro enquanto ele estiver em campo.</p>${passivasJogHTML(p)}`:""}
     <h2>Atributos</h2>${barrasAtr(p,false)}
-    <div class="botoes"><button class="btn" data-a="${NT_TI?"ntinfot":"ntver"}" data-v="${i}">‹ Time</button><button class="btn prim" data-a="fechar">Fechar</button></div>`);
+    <div class="botoes"><button class="btn" data-a="ntvolta" data-v="${i}">‹ Time</button><button class="btn prim" data-a="fechar">Fechar</button></div>`);
   const fo=document.querySelector(".veu .folha");if(fo)fo.classList.add("folha-dia")}
 const LENDAS=[ // [nome, posição, força, cupons, idade] — destaques em atividade, indicados à Bola de Ouro
  ["Gianluigi Donnarumma","GOL",90,28,27],["Thibaut Courtois","GOL",89,26,34],["Alisson","GOL",89,25,33],["Yann Sommer","GOL",86,20,37],
@@ -11571,7 +11572,8 @@ if(v!=="tabela"){}window.scrollTo(0,0);break;
       G.user.bolas--;const nb=(G.user.bolaPts||[]).shift(),gan=nb?distribuirPontos(nb):sortearPontos(),P=pontosTreino();Object.entries(gan).forEach(([k,n])=>P[k]=(P[k]||0)+n);salvar();
       el.classList.add("explode");if(typeof somConquista==="function")somConquista();
       setTimeout(()=>{render();modalBola(gan)},800);return}
-    case "vertime":modalTime(v);return;
+    case "vertime":{const c=G.clubs[v];if(c&&c.natal){const i=NATAL.findIndex(T=>T.k===c.natal);if(i>=0){NT_TI=2;modalNatalTime(i);return}}modalTime(v);return}
+    case "ntvolta":modalNatalTime(+v);return;
     case "edlogin":modal(`<h3>Login do editor</h3><label class="campo"><span>Senha</span><input id="ed-senha" type="password" inputmode="numeric" maxlength="10" autocomplete="off"></label><div class="botoes"><button class="btn" data-a="fechar">Cancelar</button><button class="btn prim" data-a="edentrar">Entrar</button></div>`);setTimeout(()=>{const i=document.getElementById("ed-senha");if(i)i.focus()},50);return;
     case "edentrar":{const s=(document.getElementById("ed-senha")||{}).value;if(s===SENHA_EDITOR){editorOn=true;try{sessionStorage.setItem("fut-editor","1")}catch(e){}fecharModal();toast("Modo editor ativado.");break}toastErro("Senha incorreta.");return;}
     case "edsair":editorOn=false;try{sessionStorage.removeItem("fut-editor")}catch(e){}toast("Você saiu do modo editor.");break;
