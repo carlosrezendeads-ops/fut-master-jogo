@@ -1099,7 +1099,11 @@ nav.abas button{font-size:11px}
 .nt-jogar{font-size:22px;padding:16px;letter-spacing:2px;animation:leiBt 1.6s ease-in-out infinite}.nt-capa-bt{display:grid;grid-template-columns:1fr auto;gap:8px}
 .nt-sort{align-items:center;min-height:340px}.nt-rol{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px;min-width:220px;border-radius:16px;background:rgba(0,0,0,.3);border:2px solid rgba(255,210,63,.4)}.nt-rol b{font-size:17px}
 .nt-rol.pula{animation:ntPula .12s ease-out}.nt-rol.fim{border-color:#ffd23f;box-shadow:0 0 26px rgba(255,210,63,.6);animation:leiEntra .5s ease-out}@keyframes ntPula{from{transform:translateY(-8px);opacity:.5}}
-.nt-sort-r{display:flex;flex-direction:column;gap:10px;width:100%;animation:leiEntra .5s ease-out}.nt-sort-d{font-size:15px!important;font-weight:800}.nt-outro{align-self:center}
+.nt-sort-r{display:flex;flex-direction:column;gap:10px;width:100%;animation:leiEntra .5s ease-out}.nt-sort-d{position:relative;overflow:hidden;font-size:18px!important;font-weight:900;padding:12px 12px!important;border:2px solid #ffd23f!important;background:linear-gradient(110deg,rgba(255,210,63,.22),rgba(0,0,0,.35) 60%)!important;animation:ntsdPulsa 1.4s ease-in-out infinite}.nt-sort-d p{color:#fff;text-shadow:0 0 10px rgba(255,210,63,.55)}
+.nt-sort-d::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-60%;width:35%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:diaBrilho 2.4s ease-in-out infinite;pointer-events:none}
+.nt-sd-seta{font-size:22px;color:#ffd23f;text-shadow:0 0 8px #ffd23f,0 0 16px #ffb000;animation:ntsdSeta .9s ease-in-out infinite}
+@keyframes ntsdPulsa{0%,100%{box-shadow:0 0 8px rgba(255,210,63,.45);transform:scale(1)}50%{box-shadow:0 0 22px rgba(255,210,63,.95),0 0 40px rgba(255,170,0,.45);transform:scale(1.025)}}
+@keyframes ntsdSeta{0%,100%{transform:translateX(-3px);opacity:.75}50%{transform:translateX(4px);opacity:1}}.nt-outro{align-self:center}
 .veu.veu-aviso{align-items:center}.folha.folha-aviso{width:min(90vw,410px);max-height:94%;padding:0;background:none;border:0;border-radius:18px;overflow:visible;animation:leiEntra .45s ease-out}
 .nt-aviso{display:flex;flex-direction:column;gap:8px}.nt-av-arte{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 0 30px rgba(255,210,63,.35),0 10px 30px rgba(0,0,0,.6);border:2px solid rgba(255,210,63,.6)}
 .nt-av-arte{aspect-ratio:1296/1616;background:#0b1533}.nt-av-arte img{display:block;width:100%;height:100%;object-fit:cover}
@@ -5350,7 +5354,7 @@ function abrirSeletorCor(inp){
 }
 document.addEventListener("click",ev=>{const i=ev.target.closest&&ev.target.closest('input[type="color"]');if(!i)return;ev.preventDefault();abrirSeletorCor(i)},true);
 /* app instalado: confere se o site tem versão nova e recarrega (o número é trocado pelo publicar-site.sh) */
-const VERSAO="1795908678";
+const VERSAO="1795909238";
 function versaoOk(){if(CARGA.verOk)return;CARGA.verOk=true;if(abertura&&CARGA.intro)render()} // 02/11: a logo só aparece depois de conferir a versão (sem logo dobrada)
 function checarVersao(){
   if(VERSAO.startsWith("__")||!/^https?:/.test(location.protocol)){versaoOk();return}
@@ -7436,7 +7440,7 @@ function natalCard(T){return `<div class="ntc" style="--c1:${T.c1};--c2:${T.c2};
 function natalRoleta(){const [i,j]=natalSortear(),T=NATAL[i],d=T.des[j],V=7,seq=[];for(let v=0;v<V;v++)NATAL.forEach(t=>seq.push(t));seq.push(...NATAL.slice(0,i+2));const alvo=V*NATAL.length+i;
   modal(`<div class="nt nt-sort"><p class="nt-tag">🎲 Sorteando o desafio...</p>
     <div class="ntr"><div class="ntr-trilho" id="ntr">${seq.map(t=>natalCard(t)).join("")}</div><i class="ntr-seta"></i></div>
-    <div class="nt-sort-r" id="nt-sr" hidden><div class="nt-di on nt-sort-d"><span>🎯</span><p>${esc(d[2])}</p><b class="nt-li num">+${natalLi(d[3])}${icoLioneta(18)}</b></div>
+    <div class="nt-sort-r" id="nt-sr" hidden><div class="nt-di on nt-sort-d"><span class="nt-sd-seta">➤</span><p>${esc(d[2])}</p><b class="nt-li num">+${natalLi(d[3])}${icoLioneta(18)}</b></div>
       <p class="nt-dica">💡 ${esc(T.dica)}</p>
       <div class="botoes"><button class="btn" data-a="ntver" data-v="${i}">Ver escalação</button><button class="btn prim" data-a="ntjogar" data-v="${i}:${j}">⚽ Jogar</button></div>
       <button class="btn mini nt-outro" data-a="fechar">‹ Voltar</button></div></div>`);natalFolha();
