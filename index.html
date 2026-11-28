@@ -1123,6 +1123,11 @@ nav.abas button{font-size:11px}
 .ntt-topo,.ntt-corpo{position:relative;z-index:3}
 .ntt-dir{display:flex;align-items:center;gap:8px}.ntt-info{width:38px;height:38px;border-radius:50%;border:1.5px solid #ffd23f;background:rgba(0,0,0,.45);color:#ffd23f;font:italic 900 20px Georgia,serif;cursor:pointer;box-shadow:0 0 10px rgba(255,210,63,.35)}
 .r9-card.dia.ouro,.lc.dia.ouro{background:linear-gradient(125deg,#6b4500,#e3a514 28%,#fff1a8 44%,#ffd23f 56%,#8a5a00 78%,#6b4500);background-size:260% 100%;border-color:#fff1a8;box-shadow:0 0 16px rgba(255,210,63,.75)}.r9-card.dia.ouro .r9-ov{text-shadow:0 0 6px #8a5a00}.r9-card.dia.ouro .r9-f{background:rgba(107,69,0,.5)}.r9-card.dia.ouro::before{text-shadow:0 0 6px #fff,0 0 10px #ffd23f}.ouro .dia-tag{background:#6b4500;color:#fff1a8}.lc.dia.ouro .lc-nome{text-shadow:0 2px 0 #6b4500,0 0 16px #ffd23f}.lc.dia.ouro .lc-selo,.lc.dia.ouro .lc-sub{text-shadow:0 1px 3px rgba(80,50,0,.9)}.lc.dia.ouro .ov-lenda{background:radial-gradient(circle at 35% 30%,#fff1a8,#ffd23f 55%,#8a5a00);color:#3a2200;border-color:#fff1a8;box-shadow:0 0 14px #ffd23f}
+.ntt-roxo{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#a855f7,#4c1d95 60%,#1e0540);mix-blend-mode:color;opacity:.85}.ntt.dif .ntt-roxo+*{}
+.ntt.dif .ntt-modos button.on{border-color:#d8b4fe;background:rgba(168,85,247,.3);box-shadow:0 0 14px rgba(192,132,252,.6)}
+.ntt.dif .ntt-jogar{border-color:#f3e8ff;background:linear-gradient(180deg,#e9d5ff,#a855f7 45%,#6d28d9);color:#fff;text-shadow:0 2px 0 #4c1d95}
+.folha-natal.nt-dif{background:linear-gradient(180deg,#4c1d95,#2e0854 45%,#1e0540)!important;border-color:rgba(216,180,254,.75)!important;box-shadow:0 0 30px rgba(192,132,252,.5)!important}
+.folha-natal.nt-dif h2,.folha-natal.nt-dif .r9-tit{color:#e9d5ff!important}.folha-natal.nt-dif .botoes .btn:not(.prim){background:#2e0854;border-color:rgba(216,180,254,.6)}.folha-natal.nt-dif .nt-di,.folha-natal.nt-dif .nt-geral{background:rgba(30,5,64,.55)}
 .ntt-modos{display:flex;gap:8px;justify-content:center;margin:0 0 12px}.ntt-modos button{min-width:120px;padding:8px 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.5);color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center}.ntt-modos button b{font-size:16px}.ntt-modos button small{font-size:11.5px;opacity:.8}.ntt-modos button.on{border-color:#ffd23f;background:rgba(255,210,63,.22);box-shadow:0 0 12px rgba(255,210,63,.45)}.ntt-modos button.tranc{opacity:.6}
 .nt-info-h{margin:14px 0 2px}.nt-seta{margin-left:auto;font-size:24px;color:#ffd23f}
 .ntt-topo{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:10px 0 12px}
@@ -5345,7 +5350,7 @@ function abrirSeletorCor(inp){
 }
 document.addEventListener("click",ev=>{const i=ev.target.closest&&ev.target.closest('input[type="color"]');if(!i)return;ev.preventDefault();abrirSeletorCor(i)},true);
 /* app instalado: confere se o site tem versão nova e recarrega (o número é trocado pelo publicar-site.sh) */
-const VERSAO="1795886722";
+const VERSAO="1795907798";
 function versaoOk(){if(CARGA.verOk)return;CARGA.verOk=true;if(abertura&&CARGA.intro)render()} // 02/11: a logo só aparece depois de conferir a versão (sem logo dobrada)
 function checarVersao(){
   if(VERSAO.startsWith("__")||!/^https?:/.test(location.protocol)){versaoOk();return}
@@ -7363,7 +7368,7 @@ function natalVoar(ganho){const alvo=document.querySelector(".ntt-li");if(!alvo|
     const x0=innerWidth/2+(Math.random()-.5)*90,y0=innerHeight*.55+(Math.random()-.5)*90;c.style.left=x0+"px";c.style.top=y0+"px";document.body.appendChild(c);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${tx-x0}px,${ty-y0}px) scale(.6) rotate(360deg)`}));
     setTimeout(()=>{c.remove();b.textContent=k===n-1?fim:Math.round(ini+ganho*(k+1)/n);alvo.classList.remove("pulsa");void alvo.offsetWidth;alvo.classList.add("pulsa");if(k%3===0||k===n-1)try{somDinheiro()}catch(e){}},480)},k*85)}
-function natalFolha(){const fo=document.querySelector(".veu .folha");if(fo){fo.classList.add("folha-natal");fo.classList.toggle("folha-loja",!!fo.querySelector(".nt-loja"));
+function natalFolha(){const fo=document.querySelector(".veu .folha");if(fo){fo.classList.add("folha-natal");fo.classList.toggle("folha-loja",!!fo.querySelector(".nt-loja"));fo.classList.toggle("nt-dif",natalModo()==="d"&&!fo.querySelector(".nt-loja")); // 28/11: Difícil = visual roxo
   const lj=fo.querySelector(".nt-loja");if(lj&&!lj.querySelector(".nt-estrelas")){ // 24/11: estrelinhas piscando por cima da arte (camada presa à janela, não rola)
     const st=[[7,4],[92,3],[4,30],[96,40],[5,56],[95,57],[8,80],[93,78],[10,95],[89,96],[30,2],[70,2],[50,98],[2,12],[98,20],[3,70],[97,88],[25,97],[75,97]];
     const w=document.createElement("div");w.className="nt-estrelas";w.innerHTML=`<div>${st.map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;--d:${(i*.37)%2.4}s;--t:${i%3?9:15}px"></i>`).join("")}</div>`;lj.prepend(w);w.firstChild.style.height=fo.clientHeight+"px"}}}
@@ -7391,7 +7396,7 @@ function telaNatal(){if(!reLiberado()||!G||!G.user){aba="jogar";return telaInici
     ${typeof LOGO_CAPA!=="undefined"?`<div class="ntt-logo"><img src="${LOGO_CAPA}" alt="FUT Master 26"><span>BETA</span></div>`:""}
     <div class="ntt-capa-tit"><b>FELIZ NATAL</b><small>EVENTO ESPECIAL</small></div>
     <div class="ntt-capa-pe"><p>Enfrente 5 times lendários, cumpra desafios e ganhe Lionetas para trocar por prêmios.</p><b class="ntt-carr">Carregando<i>.</i><i>.</i><i>.</i></b></div></div>`}
-  return `<div class="ntt ntt-sala"><div class="ntt-fundo ntt-img" style="background-image:url(img/natal-sala.jpg)" aria-hidden="true"><i class="ntt-neve n2"></i></div>
+  return `<div class="ntt ntt-sala${natalModo()==="d"?" dif":""}"><div class="ntt-fundo ntt-img" style="background-image:url(img/natal-sala.jpg)" aria-hidden="true"><i class="ntt-neve n2"></i>${natalModo()==="d"?`<i class="ntt-roxo"></i>`:""}</div>
     ${topo}<p class="ntt-conta">${natalAcabou()?"🎄 Evento encerrado":`⏳ Termina em <b class="num" id="ntt-conta">${natalFalta()}</b>`}</p>
     <div class="ntt-corpo">${natalAcabou()?`<div class="ntt-fim"><b>O Evento Feliz Natal acabou!</b><small>Obrigado por jogar. Suas Lionetas ainda podem ser usadas na Loja.</small></div>`:`${natalModosHTML()}<button class="ntt-jogar" data-a="ntsortear">JOGAR</button><small class="ntt-sub">Sorteie um time lendário e um desafio valendo Lionetas</small>`}</div>
     <nav class="ntt-ics">${[["ntloja","loja","Loja"],["nttimes","times","Times"],["ntregras","info","Regras"],["ntpremios","premios","Conquistas"]].map(([a,i,n])=>`<button data-a="${a}"><img src="img/ntic-${i}.png" alt=""><b>${n}</b></button>`).join("")}</nav></div>`}
