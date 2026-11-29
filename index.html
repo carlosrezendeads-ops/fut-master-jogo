@@ -1142,6 +1142,7 @@ nav.abas button{font-size:11px}
 .ntt-premio-d{margin:0 auto 10px;max-width:340px;padding:8px 12px;border-radius:12px;background:rgba(46,8,84,.75);border:1.5px solid #c084fc;color:#f3e8ff;font-size:13px;text-align:center;box-shadow:0 0 14px rgba(192,132,252,.5)}.ntt-premio-d b{color:#ffd23f}
 .lei-on-lista{display:flex;flex-direction:column;gap:6px;width:100%;max-height:46vh;overflow-y:auto}.lei-on-it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:1.5px solid rgba(198,255,61,.25);background:rgba(4,32,11,.75);color:#fff;font:inherit;text-align:left;cursor:pointer}.lei-on-it b{flex:none}.lei-on-it small{flex:1;color:#cfe9c0;font-size:12px}.lei-on-it i{font-style:normal;color:#c6ff3d;font-weight:900}.lei-on-it.sel{border-color:#c6ff3d;box-shadow:0 0 10px rgba(198,255,61,.35)}.lei-on-bots{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;width:100%}.lei-on-tot{text-align:center;font-size:20px;color:#fff;align-self:center}.lei-prox.sec{background:#0f4a1d;color:#fff}
 .nt-corpo{display:flex;align-items:center;gap:10px}.nt-corpo p{margin:0;flex:1}.nt-jf{flex:none;width:46px;height:52px;object-fit:cover;object-position:top;border-radius:10px;background:rgba(255,255,255,.08)}.nt-esc{flex:none;display:grid;place-items:center;width:46px}
+.tp-folha.prime{background:linear-gradient(180deg,#3b0d6b,#1e0540 40%,var(--gramado-2));border:1.5px solid #d8b4fe;box-shadow:0 0 30px rgba(192,132,252,.55)}.tp-folha.prime h3,.tp-folha.prime small{color:#e9d5ff}
 .ntt-modos{display:flex;gap:8px;justify-content:center;margin:0 0 12px}.ntt-modos button{min-width:120px;padding:8px 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.5);color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center}.ntt-modos button b{font-size:16px}.ntt-modos button small{font-size:11.5px;opacity:.8}.ntt-modos button.on{border-color:#ffd23f;background:rgba(255,210,63,.22);box-shadow:0 0 12px rgba(255,210,63,.45)}.ntt-modos button.tranc{opacity:.6}
 .nt-info-h{margin:14px 0 2px}.nt-seta{margin-left:auto;font-size:24px;color:#ffd23f}
 .ntt-topo{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:10px 0 12px}
@@ -2500,9 +2501,43 @@ const PASSIVAS=[
  ["segundo","Segundo Tempo Forte","No 2º tempo, ataque e defesa maiores.",1.5,1.5,"st"],
  ["blindagem","Blindagem","Ganhando no fim do jogo, defesa enorme.",0,3.6,"fechar"]
 ];
+/* 29/11: Técnicos Prime (Loja do Evento): os maiores da história, 3 passivas únicas cada (as mais fortes do jogo); só valem com t.prime */
+const TEC_PRIME=[
+ {n:"Carlo Ancelotti",q:99,pais:"Itália",tits:"5 Champions League · 6 Ligas Top-5 · 4 Mundiais/Intercontinentais",pas:[
+  ["anc1","Calma de Carletto","Time sereno e equilibrado: ataque e defesa bem maiores o jogo todo.",2,2,"sempre"],
+  ["anc2","Rei da Champions","Em mata-mata, ataque e defesa enormes.",4,3.5,"ko"],
+  ["anc3","Gestão de Estrelas","No 2º tempo, as estrelas decidem: muito mais ataque e defesa.",2.8,2.2,"st"]]},
+ {n:"Pep Guardiola",q:99,pais:"Espanha",tits:"3 Champions League · 12 Ligas Top-5 · 4 Mundiais de Clubes",pas:[
+  ["pep1","Jogo de Posição","Posse total: muito mais ataque o jogo todo e defesa melhor.",3,1.4,"sempre"],
+  ["pep2","Pressão Pós-Perda","Nos 25 primeiros minutos, o rival nem respira: ataque enorme.",4.2,1.5,"inicio"],
+  ["pep3","Rolo Compressor","Com 2 gols na frente, não tira o pé: goleada.",4.6,0,"ganha2"]]},
+ {n:"Sir Alex Ferguson",q:98,pais:"Escócia",tits:"2 Champions League · 11 Premier Leagues · 2 Mundiais",pas:[
+  ["fer1","Fergie Time","Nos 15 minutos finais, ataque gigantesco.",5,0,"final"],
+  ["fer2","Secador de Cabelo","Perdendo, a bronca no vestiário vira o jogo: ataque enorme.",4.6,1,"perde"],
+  ["fer3","Teatro dos Sonhos","Em casa, ataque e defesa muito maiores.",2.8,2.8,"casa"]]},
+ {n:"José Mourinho",q:98,pais:"Portugal",tits:"2 Champions League · 8 Ligas Nacionais · 2 Europa Leagues",pas:[
+  ["mou1","Ônibus Estacionado","Ganhando, a defesa vira um muro.",0,5,"ganha"],
+  ["mou2","The Special One","Contra os grandes e no mata-mata: defesa enorme e contra-ataque mortal.",2.6,3.6,"grande"],
+  ["mou3","Guerra Psicológica","Fora de casa, o time não sente a pressão: ataque e defesa bem maiores.",2.6,2.6,"fora"]]},
+ {n:"Luis Enrique",q:97,pais:"Espanha",tits:"3 Champions League · 5 Ligas Top-5 · 2 Mundiais/Intercontinentais",pas:[
+  ["lue1","Pressão Sufocante","Marcação alta o jogo todo: ataque e defesa maiores.",2.4,1.8,"sempre"],
+  ["lue2","Tridente Letal","Nos 25 primeiros minutos, ataque devastador.",4.4,0,"inicio"],
+  ["lue3","O Coletivo é a Estrela","No 2º tempo, o time cresce junto: ataque e defesa muito maiores.",2.6,2.6,"st"]]},
+ {n:"Ottmar Hitzfeld",q:97,pais:"Alemanha",tits:"2 Champions League · 7 Bundesligas · 1 Mundial",pas:[
+  ["hit1","Disciplina Alemã","Organização total: defesa muito maior e ataque melhor o jogo todo.",1.6,2.8,"sempre"],
+  ["hit2","O General das Finais","Em mata-mata, ataque e defesa enormes.",3.2,3.8,"ko"],
+  ["hit3","Reação Calculada","Ao levar gol, o time reage na hora: muito mais ataque.",4.2,1,"sofreu"]]},
+ {n:"Luiz Felipe Scolari",q:96,pais:"Brasil",tits:"1 Copa do Mundo · 2 Libertadores · 1 Copa das Confederações",pas:[
+  ["fel1","Família Scolari","Sem estar ganhando, o grupo se fecha: ataque e defesa bem maiores.",2.8,2.8,"naoganha"],
+  ["fel2","Raça e Garra","Perdendo, o time vai pra cima com tudo.",4.4,1.4,"perde"],
+  ["fel3","Copeiro","Em mata-mata, ataque e defesa enormes.",3.6,3.2,"ko"]]}];
+function contratarTecPrime(T){const antigo=G.tec;G.tec={n:T.n,q:T.q,sal:Math.round(salarioDe(T.q)*2.2*10)/10,desde:G.year,lenda:1,prime:1};
+  G.inbox.unshift({t:"bom",m:`${T.n} (Técnico Prime) é o novo técnico do clube!${antigo&&!antigo.interino?` ${antigo.n} deixou o cargo.`:""}`});
+  addNoticia(`Bomba! ${T.n} assume o comando do ${G.clubs[G.user.club].name}.`,"clube");xpBonus(300,"técnico Prime")}
+const tecPrimeDe=t=>t&&t.prime?TEC_PRIME.find(x=>x.n===t.n):null;
 const _PC={};
 function passivasTec(t){ // fixas por técnico (sorteadas pelo nome): nível 90+ tem 3, 80+ tem 2, os outros 1; interino não tem
-  if(!t||t.interino||!t.n)return [];
+  if(!t||t.interino||!t.n)return [];const TP=tecPrimeDe(t);if(TP)return TP.pas;
   const q=t.q||60,n=q>=90?3:q>=80?2:1,k=t.n+"|"+n;if(_PC[k])return _PC[k];
   let h=0;for(let i=0;i<t.n.length;i++)h=(Math.imul(h,31)+t.n.charCodeAt(i))>>>0;
   const lst=PASSIVAS.slice(),r=[];
@@ -5367,7 +5402,7 @@ function abrirSeletorCor(inp){
 }
 document.addEventListener("click",ev=>{const i=ev.target.closest&&ev.target.closest('input[type="color"]');if(!i)return;ev.preventDefault();abrirSeletorCor(i)},true);
 /* app instalado: confere se o site tem versão nova e recarrega (o número é trocado pelo publicar-site.sh) */
-const VERSAO="1795925306";
+const VERSAO="1795976383";
 function versaoOk(){if(CARGA.verOk)return;CARGA.verOk=true;if(abertura&&CARGA.intro)render()} // 02/11: a logo só aparece depois de conferir a versão (sem logo dobrada)
 function checarVersao(){
   if(VERSAO.startsWith("__")||!/^https?:/.test(location.protocol)){versaoOk();return}
@@ -7195,12 +7230,13 @@ const NATAL_BONUS=50;
 const icoLioneta=(px=18)=>`<img class="lioneta" src="img/lioneta.webp" width="${px}" height="${px}" alt="Lioneta">`;
 const lionetas=()=>perfil().lioneta||0;
 /* Loja do Evento (22/11): artes provisórias (o Carlos vai mandar as definitivas: foto do Messi, pacotes). k → natalComprar */
-const NATAL_LOJA=[
- {k:"foto",n:"Foto do Messi para o perfil",d:"Foto especial de Natal do Messi para usar no seu perfil e no ranking.",p:150,img:"img/avatar-messi2.webp"},
- {k:"lenda",n:"Pacote Lenda",d:"Um jogador lenda aleatório para o seu time.",p:500,pac:"ouro",pimg:"img/pac-lenda.png"},
- {k:"prime",n:"Jogador Prime",d:"Um craque Prime aleatório dos times do evento, no auge, para o seu time.",p:1000,pac:"prime",pimg:"img/pac-prime.png"},
- {k:"pts",n:"10 pontos de atributo",d:"10 pontos de treino para distribuir nos seus jogadores.",p:300,pimg:"img/pac-atr.png"},
- {k:"tec",n:"Técnico lenda aleatório",d:"Um técnico lenda aleatório assume o seu time (sem multa do atual).",p:750,pac:"tec",pimg:"img/pac-tec.png"}];
+const NATAL_LOJA=[ // 29/11: preços e ordem novos
+ {k:"foto",n:"Foto do Messi para o perfil",d:"Foto especial de Natal do Messi para usar no seu perfil e no ranking.",p:300,img:"img/avatar-messi2.webp"},
+ {k:"pts",n:"10 pontos de atributo",d:"10 pontos de treino para distribuir nos seus jogadores.",p:500,pimg:"img/pac-atr.png"},
+ {k:"lenda",n:"Pacote Lenda",d:"Um jogador lenda aleatório para o seu time.",p:750,pac:"ouro",pimg:"img/pac-lenda.png"},
+ {k:"tec",n:"Técnico lenda aleatório",d:"Um técnico lenda aleatório assume o seu time. Atenção: o técnico atual vai embora (sem multa).",p:1000,pac:"tec",pimg:"img/pac-tec.png"},
+ {k:"prime",n:"Pacote Prime",d:"Um craque Prime aleatório dos times do evento, no auge, para o seu time.",p:1500,pac:"prime",pimg:"img/pac-prime.png"},
+ {k:"tecprime",n:"Técnico Prime",d:"Um dos 7 maiores técnicos da história, com 3 passivas únicas. Atenção: o técnico atual vai embora (sem multa).",p:2000,pac:"tec",pimg:"img/pac-tec.png"}];
 function modalNatalLoja(){const sal=lionetas(),P=perfil();
   modal(`<div class="nt nt-loja"><div class="nt-saldo">${icoLioneta(54)}<div><small>Suas Lionetas</small><b class="num">${sal}</b></div></div><h2 class="nt-loja-tit">Loja do Evento</h2>
     <div class="nt-loja-g">${NATAL_LOJA.map(it=>{const ja=it.k==="foto"&&P.avNatal,pode=!ja&&sal>=it.p;
@@ -7222,6 +7258,7 @@ function natalComprar(k){const it=NATAL_LOJA.find(x=>x.k===k),P=perfil();if(!it)
   else if(k==="pts"){const d=distribuirPontos(10),Pt=pontosTreino();for(const q in d)Pt[q]=(Pt[q]||0)+d[q];res={t:"pts"}}
   else if(k==="lenda"){const L=LENDAS.map((l,i)=>i).filter(i=>!(G.lendas&&G.lendas[LENDAS[i][0]]));if(!L.length)return toastErro("Você já tem todas as lendas!");
     const i=pick(L),er=comprarLenda(i,"ev");if(er)return toastErro("Não deu certo, tente de novo.");res={t:"lenda",id:G.lendas[LENDAS[i][0]]}}
+  else if(k==="tecprime"){const L=TEC_PRIME.map((_,i)=>i).filter(i=>!(G.tec&&G.tec.n===TEC_PRIME[i].n));if(!L.length)return toastErro("Você já tem o técnico Prime.");const T=TEC_PRIME[pick(L)];contratarTecPrime(T);res={t:"tec",n:T.n,q:T.q}}
   else if(k==="tec"){const L=TEC_LENDAS.map((l,i)=>i).filter(i=>!(G.tec&&G.tec.n===TEC_LENDAS[i][0]));const i=pick(L),er=contratarTecLenda(i,"ev");if(er)return toastErro(er);res={t:"tec",n:TEC_LENDAS[i][0],q:TEC_LENDAS[i][1]}}
   else if(k==="prime"){res=natalDarPrime();if(!res)return toastErro("Você já tem todos os Prime!")}
   P.lioneta=lionetas()-it.p;P.natalCompras=(P.natalCompras||0)+1;salvar();if(aba==="natal")render();if(k==="foto")try{fotoMudou()}catch(e){}
@@ -7484,14 +7521,14 @@ function modalNatalTime(i){const T=NATAL[i],P=POS_FORM[T.form],fe=natalFeitos(T.
   const topo=k=>nr>1?90-row[k]*80/(nr-1):50;
   modal(`<div class="r9 nt"><p class="r9-tag">🎄 Feliz Natal · Desafio</p><h2 class="r9-tit">${esc(T.nome)}</h2><p class="r9-sub">${esc(T.sub)}<br>${T.form} · técnico ${esc(T.tec)} · força média <b class="num">${natalMed(T)}</b></p>
     <div class="r9-campo"><i class="r9-linhas"></i>${T.jog.map((j,k)=>{const [d,l]=P[k],f=natalFoto(j[0],T.k);
-      return `<button class="r9-card dia${natalModoVer()==="f"?" ouro":""}" data-a="ntjog" data-v="${i}:${k}" style="--d:${(k*.27).toFixed(2)}s;left:${(l*100).toFixed(1)}%;top:${topo(k).toFixed(1)}%"><span class="r9-ov num">${j[2]}</span><span class="r9-f">${f?`<img src="${f}" alt="">`:"★"}</span><i class="dia-tag">PRIME</i><b>${esc(natalCurto(j[0]))}</b><small>${j[1]} ${R9_BAND[j[4]]||""}</small></button>`}).join("")}</div>
+      return `<button class="r9-card dia" data-a="ntjog" data-v="${i}:${k}" style="--d:${(k*.27).toFixed(2)}s;left:${(l*100).toFixed(1)}%;top:${topo(k).toFixed(1)}%"><span class="r9-ov num">${j[2]}</span><span class="r9-f">${f?`<img src="${f}" alt="">`:"★"}</span><i class="dia-tag">PRIME</i><b>${esc(natalCurto(j[0]))}</b><small>${j[1]} ${R9_BAND[j[4]]||""}</small></button>`}).join("")}</div>
     ${NT_TI===1?`<div class="nt-geral"><div class="nt-gl"><b>Desafios deste time</b><span class="num">${n}/3</span></div><div class="nt-barra"><i style="width:${n/3*100}%"></i></div>
       <div class="nt-des">${T.des.map((d,j)=>`<div class="nt-di${fe[j]?" on":""}"><span>${fe[j]?"✅":"⬜"}</span><p>${esc(d[2])}</p><b class="nt-li num">${natalLi(d[3])}${icoLioneta(16)}</b></div>`).join("")}</div>
       <p class="nt-def">🏅 Bônus por completar os 3: ${n===3?"<b>conquistado!</b>":`+${natalLi(NATAL_BONUS)} ${icoLioneta(14)}`}</p></div>
     <p class="nt-dica">Em cada partida contra este time, 1 desafio é sorteado. Cumpriu, ganhou as Lionetas dele.</p>`:""}
     <div class="botoes">${NT_TI===3&&NT_SORT?`<button class="btn" data-a="ntsortvolta">‹ Voltar</button><button class="btn prim" data-a="ntjogar" data-v="${NT_SORT[0]}:${NT_SORT[1]}">⚽ Jogar</button>`:NT_TI===2?`<button class="btn prim" data-a="fechar">Fechar</button>`:`${NT_TI?`<button class="btn" data-a="ntregras">‹ Voltar</button>`:""}<button class="btn prim" data-a="ntsortear">⚽ Jogar</button>`}</div></div>`);natalFolha()}
 function modalNatalJog(i,k){const T=NATAL[i],p=natalJog(T,k),f=natalFoto(p.n,T.k);
-  modal(`<div class="lc dia${natalModoVer()==="f"?" ouro":""}"><i class="dia-fa"></i><div class="lc-topo"><span class="lc-selo">◆ PRIME ◆</span><b class="ov ov-lenda num lc-ov">${p.ov}</b></div>
+  modal(`<div class="lc dia"><i class="dia-fa"></i><div class="lc-topo"><span class="lc-selo">◆ PRIME ◆</span><b class="ov ov-lenda num lc-ov">${p.ov}</b></div>
     <div class="lc-foto">${f?`<svg viewBox="0 0 100 112" width="150" height="168" aria-hidden="true"><image href="${f}" width="100" height="112"/></svg>`:`<span class="lenda-sel lc-sem">★</span>`}<span class="posb ${p.pos}">${p.pos}</span></div>
     <b class="lc-nome">${esc(p.n)}</b><span class="lc-sub">${R9_BAND[p.nat]||""} · ${esc(T.nome)} · ${p.age} anos</span></div>
     <div class="extrato num lc-ficha"><div><span>Posição</span><span>${posDetalhe(p)}</span></div><div><span>Melhor pé</span><span>${peDe(p)}</span></div>
@@ -8485,9 +8522,9 @@ function modalTec(ref){const R=tecPorRef(ref);if(!R)return;const t=R.t,l=R.lenda
   const cid=R.cid||Object.keys(G.clubs).find(k=>{const c=G.clubs[k];return c.user?G.tec&&G.tec.n===t.n:c.tecIA&&c.tecIA.n===t.n}),c=cid&&G.clubs[cid];
   const hist=(G.tecHist&&G.tecHist[t.n]||[]).filter(x=>!c||x[0]!==c.name);
   const sal=l?salTecLenda(l):t.sal,linha=(a,b)=>`<div class="tp-lin"><span>${a}</span><b>${b}</b></div>`;
-  modal(`<div class="tp-folha${l||t.lenda?" lenda":""}"><div class="tp-topo"><span class="tp-foto">${tecRosto(t.n,96)}<i class="num">${t.q}</i></span><div><small>${l||t.lenda?"★ Técnico lenda":"Técnico"}</small><h3>${esc(t.n)}</h3>
+  modal(`<div class="tp-folha${tecPrimeDe(t)?" prime":l||t.lenda?" lenda":""}"><div class="tp-topo"><span class="tp-foto">${tecRosto(t.n,96)}<i class="num">${t.q}</i></span><div><small>${tecPrimeDe(t)?"◆ Técnico PRIME ◆":l||t.lenda?"★ Técnico lenda":"Técnico"}</small><h3>${esc(t.n)}</h3>
       <span class="tp-clube">${c?`${escudoMini(c,18)} ${esc(c.name)}`:l?esc(l[3]):t.clube?esc(G.clubs[t.clube]?G.clubs[t.clube].name:"Sem clube"):"Sem clube"}</span></div></div>
-    ${l?`<p class="tp-tit">🏆 ${esc(l[4])}</p>`:""}
+    ${tecPrimeDe(t)?`<p class="tp-tit">🏆 ${esc(tecPrimeDe(t).tits)}</p><p class="tp-tit">🌍 ${esc(tecPrimeDe(t).pais)}</p>`:l?`<p class="tp-tit">🏆 ${esc(l[4])}</p>`:""}
     <div class="tp-dados">${linha("Nível",t.interino?"Interino":nivelTec(t.q))}${linha("Força",t.q)}${linha("Benefício",`${ef>=0?"+":""}${ef.toFixed(1)} em ataque e defesa`)}${linha("Evolução dos jogadores",ev+"%")}
       ${sal!=null?linha("Salário",dinheiro(sal)+"/mês"):""}${t.luvas!=null&&R.loja?linha("Luvas para contratar",dinheiro(t.luvas)):""}${l?linha("Preço",`${cupomTxt(l[2])} ou ${dinheiro(precoTecLenda(l))}`):""}${t.ate?linha("Contrato","até dez/"+t.ate):""}${t.desde?linha("No clube desde",t.desde):""}</div>
     <h4 class="amg-sub">Passivas</h4>${passivasHTML(t)||'<p class="muted peq">Sem passivas.</p>'}
