@@ -1134,6 +1134,11 @@ nav.abas button{font-size:11px}
 .folha-natal.nt-dif h2,.folha-natal.nt-dif .r9-tit{color:#e9d5ff!important}.folha-natal.nt-dif .botoes .btn:not(.prim){background:#2e0854;border-color:rgba(216,180,254,.6)}.folha-natal.nt-dif .nt-di,.folha-natal.nt-dif .nt-geral{background:rgba(30,5,64,.55)}
 .ntc-toque{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.7);border:1.5px solid #ffd23f;color:#fff;font-size:12.5px;font-weight:800;animation:ntToque 1.2s ease-in-out infinite}@keyframes ntToque{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.08);box-shadow:0 0 12px #ffd23f}}
 .lei-leila p:not(#lei-fala):not([data-tw]){visibility:hidden}
+.lei-mcard{position:relative;display:block;width:100%;aspect-ratio:760/310;margin:6px 0;border:0;padding:0;border-radius:22px;background:none;isolation:isolate;color:#fff;font:inherit;cursor:pointer;text-align:center;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.lei-mcard::before{content:"";position:absolute;inset:5% 3.5% 6%;border-radius:18px;background:linear-gradient(180deg,rgba(4,32,11,.88),rgba(4,32,11,.6));z-index:0}.lei-mcard::after{content:"";position:absolute;inset:0;background:var(--img) center/100% 100% no-repeat;z-index:1}.lei-mcard b,.lei-mcard small{z-index:2}
+.lei-mcard b{position:absolute;left:0;right:0;top:13%;font-family:var(--f-display);font-weight:900;font-size:clamp(22px,6.6vw,32px);letter-spacing:.03em;text-transform:uppercase;text-shadow:0 2px 0 #000,0 0 14px rgba(0,0,0,.8)}
+.lei-mcard small{position:absolute;left:0;right:0;top:30%;font-size:13px;font-weight:700;color:#d9ffb0;text-shadow:0 1px 3px #000}
+.lei-mcard.off small{color:#ffd23f}.lei-mcard:active{transform:scale(.98)}
 .ntt-modos{display:flex;gap:8px;justify-content:center;margin:0 0 12px}.ntt-modos button{min-width:120px;padding:8px 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.5);color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center}.ntt-modos button b{font-size:16px}.ntt-modos button small{font-size:11.5px;opacity:.8}.ntt-modos button.on{border-color:#ffd23f;background:rgba(255,210,63,.22);box-shadow:0 0 12px rgba(255,210,63,.45)}.ntt-modos button.tranc{opacity:.6}
 .nt-info-h{margin:14px 0 2px}.nt-seta{margin-left:auto;font-size:24px;color:#ffd23f}
 .ntt-topo{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:10px 0 12px}
@@ -5356,7 +5361,7 @@ function abrirSeletorCor(inp){
 }
 document.addEventListener("click",ev=>{const i=ev.target.closest&&ev.target.closest('input[type="color"]');if(!i)return;ev.preventDefault();abrirSeletorCor(i)},true);
 /* app instalado: confere se o site tem versão nova e recarrega (o número é trocado pelo publicar-site.sh) */
-const VERSAO="1795912731";
+const VERSAO="1795913517";
 function versaoOk(){if(CARGA.verOk)return;CARGA.verOk=true;if(abertura&&CARGA.intro)render()} // 02/11: a logo só aparece depois de conferir a versão (sem logo dobrada)
 function checarVersao(){
   if(VERSAO.startsWith("__")||!/^https?:/.test(location.protocol)){versaoOk();return}
@@ -11286,7 +11291,7 @@ function telaLeilao(){if(!reLiberado()){aba="jogar";return telaInicio()}const F=
   if(F==="capa")return `<div class="lei-capa"><div class="lei-art"><img src="img/leilao-capa.jpg" alt="Leilão FUT Master"><button class="lei-hs ir" data-a="lei_jogar" aria-label="Jogar"><img src="img/leilao-botao.png" alt=""><i class="bt-luz" style="--m:url(img/leilao-botao.png)"></i></button></div><button class="re-tb lei-volta" data-a="aba" data-v="jogar">‹ Jogar</button></div>`;
   const topo=(tit,volta)=>`<div class="re-topo lei-topo">${volta?`<button class="re-tb" data-a="${volta}">‹ Voltar</button>`:"<span></span>"}<b class="re-tit">${tit?`<i>🔨</i> ${tit}`:""}</b><span></span></div>`;
   let h=`<div class="lei${F==="sala"||F==="leilao"?" sala":""}">`;
-  if(F==="modo")h+=topo("","lei_capa")+`<div class="lei-meio"><div class="lei-leila"><img src="img/leilao-leila.jpg" alt="Leila"><p>Olá! Como você quer jogar o leilão de hoje?</p></div><button class="lei-op" data-a="lei_maquina"><span>🤖</span><div><b>Jogar contra a máquina</b><small>Você e até 5 bots</small></div></button><button class="lei-op off" data-a="lei_amigos"><span>👥</span><div><b>Jogar com amigos</b><small>Em breve: sala online com quem estiver no jogo</small></div></button></div>`;
+  if(F==="modo")h+=topo("","lei_capa")+`<div class="lei-meio"><div class="lei-leila"><img src="img/leilao-leila.jpg" alt="Leila"><p>Olá! Como você quer jogar o leilão de hoje?</p></div><button class="lei-mcard" data-a="lei_maquina" style="--img:url(img/leilao-maquina.png)"><b>Jogar com a máquina</b><small>Você e até 5 bots</small></button><button class="lei-mcard off" data-a="lei_amigos" style="--img:url(img/leilao-amigos.png)"><b>Jogar com amigos</b><small>Em breve</small></button></div>`;
   else if(F==="qtd")h+=topo("Contra a máquina","lei_modo")+`<div class="lei-meio"><h3 class="lei-h">Quantos competidores?</h3><p class="lei-dica">Contando você. Os outros são bots.</p><div class="lei-qtd">${[2,3,4,5,6].map(n=>`<button data-a="lei_qtd" data-v="${n}">${n}</button>`).join("")}</div></div>`;
   else if(F==="prep"){const fake={form:LEI.form,slots:LEI_FORM[LEI.form].map(()=>null)};
     h+=topo("Monte seu time","lei_modo")+`<div class="lei-meio"><label class="lei-lb">Dono<input value="${esc(G.user.coach||"")}" disabled></label><label class="lei-lb">Nome do time<input id="lei-time" maxlength="22" placeholder="Ex.: Galáticos FC" value="${esc(LEI.time||"")}"></label>
