@@ -1140,6 +1140,7 @@ nav.abas button{font-size:11px}
 .lei-mcard small{position:absolute;left:0;right:0;top:30%;font-size:13px;font-weight:700;color:#d9ffb0;text-shadow:0 1px 3px #000}
 .lei-mcard.off small{color:#ffd23f}.lei-mcard:active{transform:scale(.98)}
 .ntt-premio-d{margin:0 auto 10px;max-width:340px;padding:8px 12px;border-radius:12px;background:rgba(46,8,84,.75);border:1.5px solid #c084fc;color:#f3e8ff;font-size:13px;text-align:center;box-shadow:0 0 14px rgba(192,132,252,.5)}.ntt-premio-d b{color:#ffd23f}
+.lei-on-lista{display:flex;flex-direction:column;gap:6px;width:100%;max-height:46vh;overflow-y:auto}.lei-on-it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:1.5px solid rgba(198,255,61,.25);background:rgba(4,32,11,.75);color:#fff;font:inherit;text-align:left;cursor:pointer}.lei-on-it b{flex:none}.lei-on-it small{flex:1;color:#cfe9c0;font-size:12px}.lei-on-it i{font-style:normal;color:#c6ff3d;font-weight:900}.lei-on-it.sel{border-color:#c6ff3d;box-shadow:0 0 10px rgba(198,255,61,.35)}.lei-on-tot{font-size:20px;color:#fff;align-self:center}.lei-prox.sec{background:#0f4a1d;color:#fff}
 .ntt-modos{display:flex;gap:8px;justify-content:center;margin:0 0 12px}.ntt-modos button{min-width:120px;padding:8px 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.5);color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center}.ntt-modos button b{font-size:16px}.ntt-modos button small{font-size:11.5px;opacity:.8}.ntt-modos button.on{border-color:#ffd23f;background:rgba(255,210,63,.22);box-shadow:0 0 12px rgba(255,210,63,.45)}.ntt-modos button.tranc{opacity:.6}
 .nt-info-h{margin:14px 0 2px}.nt-seta{margin-left:auto;font-size:24px;color:#ffd23f}
 .ntt-topo{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:10px 0 12px}
@@ -4554,7 +4555,10 @@ function vivoDepois(a){if(!VIVO||!G||!G.live||!G.live.m.vivo||VIVO.papel==="solo
 /* convites ao vivo: confere a cada 6 s se alguém chamou (qualquer jogador do ranking pode chamar). Aparece por cima do Ranking/chat/perfil; outros quadros, tutorial e gravação de áudio fazem esperar */
 const vivoOcupado=()=>{if(TUTA||AMG.auRec)return true;const v=document.querySelector(".veu");return !!v&&!v.querySelector(".amg-folha,.res-amg")}; // o convite da revanche aparece por cima do resultado
 setInterval(()=>{if(document.visibilityState!=="visible"||!G||!G.user||VIVO||G.live||abertura||!conta()||vivoOcupado())return;
-  amgPost("vivoConvites",{}).then(j=>{const c=(j.convites||[]).find(x=>!VIVO_VISTO[x.sala]);if(!c||G.live||VIVO||vivoOcupado())return;VIVO_VISTO[c.sala]=1;VIVO_CONV=c;VIVO_VOLTA=!!document.querySelector(".amg-folha");
+  amgPost("vivoConvites",{}).then(j=>{const l=(j.lei||[]).find(x=>!LEI_VISTO[x.sala]);
+    if(l&&!LEI_ON&&!(aba==="leilao"&&LEI.cs&&LEI.fase!=="fim")&&!vivoOcupado()){LEI_VISTO[l.sala]=1;try{vibrar("capa");somConquista()}catch(e){}
+      modal(`<div class="aviso-box vivo-conv"><b>🔨 ${esc(l.nome||"Um jogador")} te chamou para o Leilão FUT Master!</b><p>Monte seu time com craques num leilão ao vivo com outros jogadores. Vale XP e dinheiro para a carreira.</p></div><div class="botoes"><button class="btn" data-a="lei_onao" data-v="${l.sala}">Agora não</button><button class="btn prim" data-a="lei_osim" data-v="${l.sala}">Entrar</button></div>`);return}
+    const c=(j.convites||[]).find(x=>!VIVO_VISTO[x.sala]);if(!c||G.live||VIVO||vivoOcupado())return;VIVO_VISTO[c.sala]=1;VIVO_CONV=c;VIVO_VOLTA=!!document.querySelector(".amg-folha");
     try{vibrar("capa");somConquista()}catch(e){}
     modal(`<div class="aviso-box vivo-conv"><b>● ${esc(c.nome)} te chamou para um amistoso AO VIVO!</b><p>${esc(c.clube||"")} × seu time, agora. Cada um comanda o seu time ao mesmo tempo; se alguém pausar, pausa para os dois. Vale só XP.</p></div><div class="botoes"><button class="btn" data-a="vivonao">Agora não</button><button class="btn prim" data-a="vivosim">Jogar agora</button></div>`)}).catch(()=>{})},6000);
 /* FUT Master Assistente (04/11): lista de novidades na caixa de entrada de todos (1 vez por perfil).
@@ -5362,7 +5366,7 @@ function abrirSeletorCor(inp){
 }
 document.addEventListener("click",ev=>{const i=ev.target.closest&&ev.target.closest('input[type="color"]');if(!i)return;ev.preventDefault();abrirSeletorCor(i)},true);
 /* app instalado: confere se o site tem versão nova e recarrega (o número é trocado pelo publicar-site.sh) */
-const VERSAO="1795918961";
+const VERSAO="1795921587";
 function versaoOk(){if(CARGA.verOk)return;CARGA.verOk=true;if(abertura&&CARGA.intro)render()} // 02/11: a logo só aparece depois de conferir a versão (sem logo dobrada)
 function checarVersao(){
   if(VERSAO.startsWith("__")||!/^https?:/.test(location.protocol)){versaoOk();return}
@@ -11088,7 +11092,7 @@ function leiProxima(){const cs=LEI.cs,need={},qb=cs.map((c,i)=>i).filter(i=>leiQ
     const comRes=pq.filter(p=>LEI_JOG.some((_,i)=>i>=LEI_RES0&&livre(i,p)));pos=leiPick(comRes.length?comRes:pq);
     const res=LEI_JOG.map((_,i)=>i).filter(i=>i>=LEI_RES0&&livre(i,pos));ji=leiPick(res.length?res:LEI_JOG.map((_,i)=>i).filter(i=>i<LEI_RES0&&livre(i,pos)));
     part=qb.filter(i=>leiVagas(cs[i],pos)>0);LEI.usados[ji]=1;
-    const w=leiPick(part),R={ji,part:[w],lances:{},desemp:0,fase:"dist",venc:w};LEI.rod=R;LEI.fala=`${LEI_JOG[ji][0]} vai para o time ${w===0?"seu":"de "+cs[w].nome}!`;leiRedesenha();
+    const w=leiPick(part),R={ji,part:[w],lances:{},desemp:0,fase:"dist",venc:w};LEI.rod=R;LEI.fala=`${LEI_JOG[ji][0]} vai para o time ${w===0&&!LEI.online?"seu":"de "+cs[w].nome}!`;leiRedesenha();
     setTimeout(()=>{if(LEI.rod!==R)return;R.fase="voa";leiRedesenha();setTimeout(()=>{if(LEI.rod===R)leiVender(w,100,1)},850)},1500);return}
   else{part=cs.map((c,i)=>i).filter(i=>!qb.includes(i)&&leiVagas(cs[i],pos)>0);
     /* 28/11: craque só vai a leilão com disputa — lote com 1 interessado sorteia jogador abaixo de LEI_CRAQUE (ou reserva), p/ ninguém esperar o Pelé sozinho */
@@ -11109,11 +11113,11 @@ function leiLanceBot(c,j,R){const vag=leiVagas(c),max=leiMax(c),media=c.din/vag,
   if(vag===1)m=Math.max(m,1);let v=media*m*(.85+Math.random()*.3);
   if(R.desemp&&R.ant&&R.ant[LEI.cs.indexOf(c)])v=Math.max(v,R.ant[LEI.cs.indexOf(c)]*(1.05+Math.random()*.35));
   v=Math.random()<.6?Math.round(v/100)*100:Math.round(v/5)*5;return Math.max(100,Math.min(max,v))}
-function leiTodos(){const R=LEI.rod;if(R&&R.fase==="lance"&&R.part.every(i=>R.lances[i]!=null))setTimeout(()=>{if(LEI.rod===R&&R.fase==="lance")leiRevelar()},900)}
+function leiTodos(){const R=LEI.rod;if(LEI_ON&&LEI_ON.papel==="conv")return;if(R&&R.fase==="lance"&&R.part.every(i=>R.lances[i]!=null))setTimeout(()=>{if(LEI.rod===R&&R.fase==="lance")leiRevelar()},900)}
 function leiTick(){const R=LEI.rod;if(!R||R.fase!=="lance"){clearInterval(LEI.tm);return}const rest=LEI_T-(Date.now()-R.t0),s=Math.max(0,Math.ceil(rest/1000));
   const el=document.getElementById("lei-seg");if(el)el.textContent=s;const b=document.getElementById("lei-barra");if(b)b.style.width=Math.max(0,rest/LEI_T*100)+"%";
   const f=s<=2?"Dou-lhe duas...":s<=5?"Dou-lhe uma...":null;if(f&&LEI.fala!==f){LEI.fala=f;const fe=document.getElementById("lei-fala");if(fe)fe.innerHTML=f}
-  if(rest<=0)leiRevelar()}
+  if(rest<=0&&!(LEI_ON&&LEI_ON.papel==="conv"))leiRevelar()}
 function leiRevelar(){const R=LEI.rod;clearInterval(LEI.tm);R.fase="revela";R.part.forEach(i=>{if(R.lances[i]==null)R.lances[i]=100});LEI.painel=0;
   const mx=Math.max(...R.part.map(i=>R.lances[i])),emp=R.part.filter(i=>R.lances[i]===mx);LEI.fala="Plaquinhas na mesa!";leiRedesenha();
   setTimeout(()=>{if(LEI.rod!==R)return;if(emp.length>1&&!R.desemp){R.ant={...R.lances};R.desemp=1;R.part=emp;LEI.fala=`Empate em ${leiR(mx)}! Novo lance só entre ${emp.map(i=>LEI.cs[i].nome).join(", ")}.`;leiRedesenha();setTimeout(()=>{if(LEI.rod===R)leiAbrirLances()},2200)}
@@ -11121,7 +11125,7 @@ function leiRevelar(){const R=LEI.rod;clearInterval(LEI.tm);R.fase="revela";R.pa
       const gira=()=>{if(LEI.rod!==R)return;R.luz=n%emp.length;leiRedesenha();n++;if(n<=tot)setTimeout(gira,120+n*18);else leiVender(emp[R.luz],mx)};gira()}
     else leiVender(emp[0],mx)},2300)}
 function leiVender(i,v,dado){const R=LEI.rod,c=LEI.cs[i],j=LEI_JOG[R.ji],k=LEI_FORM[c.form].findIndex((p,s)=>p===j[1]&&!c.slots[s]);c.slots[k]=j;(c.pago=c.pago||[])[k]=v;c.din-=v;R.fase=dado?"dado":"vendido";R.venc=i;R.preco=v;
-  LEI.fala=dado?`${j[0]} chegou ao time ${i===0?"seu":"de "+c.nome}!`:`VENDIDO! ${j[0]} para ${i===0?"você":c.nome} por ${leiR(v)}!`;if(i===0){try{somDinheiro()}catch(e){}try{vibrar("premio")}catch(e){}}leiRedesenha();
+  LEI.fala=dado?`${j[0]} chegou ao time ${i===0&&!LEI.online?"seu":"de "+c.nome}!`:`VENDIDO! ${j[0]} para ${i===0&&!LEI.online?"você":c.nome} por ${leiR(v)}!`;if(i===0){try{somDinheiro()}catch(e){}try{vibrar("premio")}catch(e){}}leiRedesenha();
   setTimeout(()=>{if(LEI.rod===R)leiProxima()},dado?1100:2600)}
 /* 28/11: fala da Leila aparece letra por letra (rápido); sobrevive aos redesenhos da sala */
 let LEI_TW={f:null,n:0};const leiPlano=f=>{const d=document.createElement("div");d.innerHTML=f;return d.textContent};
@@ -11201,8 +11205,8 @@ function leiAplicar(jg){if(jg.ok)return;jg.ok=1;const T=[LEI.cs[jg.a],LEI.cs[jg.
   jg.gols.forEach(x=>{T[x.t].st[x.s].g++;if(x.as!=null)T[x.t].st[x.as].a++});T[jg.mvp.t].st[jg.mvp.s].m++}
 function leiAte(r){while(LEI.ap<=r&&LEI.ap<LEI.rods.length)LEI.rods[LEI.ap++].forEach(leiAplicar)}
 /* online: partida entre 2 humanos só roda quando os dois estão prontos (o resultado já existe pela semente). Contra bot = sempre pronto */
-function leiAdvPronto(jg){const o=LEI.cs[jg.a===0?jg.b:jg.a];return o.bot||!LEI.online||!!o.pronto}
-function leiClass(){return LEI.cs.map((c,i)=>i).sort((x,y)=>{const a=LEI.cs[x],b=LEI.cs[y];return b.v-a.v||(b.gp-b.gc)-(a.gp-a.gc)||b.gp-a.gp||x-y})}
+function leiAdvPronto(jg){return true} // 28/11: no online cada um vê as partidas no seu ritmo (resultado já vem pronto)
+function leiClass(){return LEI.cs.map((c,i)=>i).sort((x,y)=>{const a=LEI.cs[x],b=LEI.cs[y];return b.v-a.v||(b.gp-b.gc)-(a.gp-a.gc)||b.gp-a.gp||(a.o??x)-(b.o??y)})}
 function leiMelhor(campo){let r=null;LEI.cs.forEach((c,i)=>(c.st||[]).forEach((s,k)=>{if(s[campo]&&(!r||s[campo]>r.v))r={c:i,k,v:s[campo]}}));return r}
 const LEI_PREMIO=[[100,100],[60,0],[30,0]]; // dinheiro em mil (G.cash): 100 = R$ 100 mil
 function leiPagar(){if(LEI.pago)return;LEI.pago=1;const p=leiClass().indexOf(0),pr=LEI_PREMIO[p];LEI.minha=p;{const P=perfil();P.leiJ=(P.leiJ||0)+1;if(p===0)P.leiV=(P.leiV||0)+1}if(pr){xpBonus(pr[0],"Leilão FUT Master");if(pr[1])G.cash+=pr[1]}salvar()}
@@ -11291,22 +11295,113 @@ function leiFim(){leiPagar();const cs=LEI.cs,cl=leiClass(),p=LEI.minha,pr=LEI_PR
     <div class="lei-dsts">${dest("⚽","Artilheiro",art&&cs[art.c].slots[art.k][0],art&&`${leiE(art.v,"gol","gols")} · ${cs[art.c].time}`)}${dest("⭐","Mais vezes craque",crq&&cs[crq.c].slots[crq.k][0],crq&&`${crq.v}× · ${cs[crq.c].time}`)}${dest("🧤","Melhor defesa",cs[def].time,leiE(cs[def].gc,"gol sofrido","gols sofridos"))}</div>
     <h3 class="lei-h">Classificação final</h3>${leiTabela(1)}
     <button class="lei-prox" data-a="lei_denovo">🔨 Jogar de novo</button><button class="lei-sair2" data-a="lei_sair">Sair</button></div>`}
-function telaLeilao(){if(!reLiberado()){aba="jogar";return telaInicio()}const F=LEI.fase;
+function telaLeilao(){if(!reLiberado()&&!LEI_ON&&!LEI.online){aba="jogar";return telaInicio()}const F=LEI.fase;
   if(F==="capa")return `<div class="lei-capa"><div class="lei-art"><img src="img/leilao-capa.jpg" alt="Leilão FUT Master"><button class="lei-hs ir" data-a="lei_jogar" aria-label="Jogar"><img src="img/leilao-botao.png" alt=""><i class="bt-luz" style="--m:url(img/leilao-botao.png)"></i></button></div><button class="re-tb lei-volta" data-a="aba" data-v="jogar">‹ Jogar</button></div>`;
   const topo=(tit,volta)=>`<div class="re-topo lei-topo">${volta?`<button class="re-tb" data-a="${volta}">‹ Voltar</button>`:"<span></span>"}<b class="re-tit">${tit?`<i>🔨</i> ${tit}`:""}</b><span></span></div>`;
   let h=`<div class="lei${F==="sala"||F==="leilao"?" sala":""}">`;
-  if(F==="modo")h+=topo("","lei_capa")+`<div class="lei-meio"><div class="lei-leila"><img src="img/leilao-leila.jpg" alt="Leila"><p>Olá! Como você quer jogar o leilão de hoje?</p></div><button class="lei-mcard" data-a="lei_maquina" style="--img:url(img/leilao-maquina.png)"><b>Jogar com a máquina</b><small>Você e até 5 bots</small></button><button class="lei-mcard off" data-a="lei_amigos" style="--img:url(img/leilao-amigos.png)"><b>Jogar com amigos</b><small>Em breve</small></button></div>`;
+  if(F==="modo")h+=topo("","lei_capa")+`<div class="lei-meio"><div class="lei-leila"><img src="img/leilao-leila.jpg" alt="Leila"><p>Olá! Como você quer jogar o leilão de hoje?</p></div><button class="lei-mcard" data-a="lei_maquina" style="--img:url(img/leilao-maquina.png)"><b>Jogar com a máquina</b><small>Você e até 5 bots</small></button><button class="lei-mcard" data-a="lei_amigos" style="--img:url(img/leilao-amigos.png)"><b>Jogar com amigos</b><small>Chame quem estiver online</small></button></div>`;
   else if(F==="qtd")h+=topo("Contra a máquina","lei_modo")+`<div class="lei-meio"><h3 class="lei-h">Quantos competidores?</h3><p class="lei-dica">Contando você. Os outros são bots.</p><div class="lei-qtd">${[2,3,4,5,6].map(n=>`<button data-a="lei_qtd" data-v="${n}">${n}</button>`).join("")}</div></div>`;
   else if(F==="prep"){const fake={form:LEI.form,slots:LEI_FORM[LEI.form].map(()=>null)};
     h+=topo("Monte seu time","lei_modo")+`<div class="lei-meio"><label class="lei-lb">Dono<input value="${esc(G.user.coach||"")}" disabled></label><label class="lei-lb">Nome do time<input id="lei-time" maxlength="22" placeholder="Ex.: Galáticos FC" value="${esc(LEI.time||"")}"></label>
       <p class="lei-lb">Formação</p><div class="lei-forms">${Object.keys(LEI_FORM).map(f=>`<button class="${f===LEI.form?"sel":""}" data-a="lei_form" data-v="${f}">${f}</button>`).join("")}</div><div class="lei-campo-g">${leiCampo(fake,190,1)}</div><p class="lei-dica">Goleiro + ${LEI.form.split("-").map((x,i)=>`${x} ${["zagueiro","meia","atacante"][i]}${x>1?"s":""}`).join(", ")}</p><button class="lei-prox" data-a="lei_sala">Ir para a sala do leilão ›</button></div>`}
+  else if(F==="lconv")h+=topo("Jogar com amigos",LEI_ON?"lei_sairq":"lei_modo")+leiTelaConv();
+  else if(F==="lobby")h+=topo("Sala online","lei_sairq")+leiTelaLobby();
+  else if(F==="espera")h+=topo("Sala online","lei_sairq")+leiTelaEspera();
   else if(F==="sala"||F==="leilao")h+=topo("Sala do leilão","lei_sairq")+leiSala()+(LEI.tut!=null?leiTutorial():"");
   else if(F==="pronto")h+=topo("Partidas","")+leiJogos();
   else if(F==="partida")h+=topo("Partidas","")+leiPartida();
   else if(F==="fim")h+=topo("Resultado","")+leiFim();
   return h+"</div>"}
 function leiComecar(){LEI.fase="leilao";LEI.fala="Bem-vindos ao Leilão FUT Master! Preparem as plaquinhas.";render();setTimeout(()=>{if(LEI.fase==="leilao"&&!LEI.rod)leiProxima()},1600)}
-function leiAcao(a,v){const ti=document.getElementById("lei-time");if(ti)LEI.time=ti.value;
+/* ===== Leilão online (28/11): o anfitrião roda o leilão inteiro e grava o estado no servidor (lsala);
+   convidados mandam só os lances (lcmd) e desenham o estado recebido, girado para ficarem no índice 0.
+   Depois do leilão (fase "pronto") cada um vê as partidas sozinho: os resultados vêm prontos (rods + semente). ===== */
+let LEI_ON=null,LEI_VISTO={};
+const leiMeuId=()=>(conta()||{}).id;
+function leiAvCurto(){const a=avatarSrc()||"";return a.length<60000?a:""}
+function leiOnParar(){if(LEI_ON&&LEI_ON.tm)clearInterval(LEI_ON.tm);LEI_ON=null}
+function leiOnSair(){if(!LEI_ON)return;const o=LEI_ON;leiOnParar();amgPost(o.papel==="host"?"leiHost":"leiConv",{sala:o.sala,sair:1}).catch(()=>{})}
+/* anfitrião */
+function leiSnap(){const R=LEI.rod,fz=["partida","fim"].includes(LEI.fase)?"pronto":LEI.fase,o={fase:fz,fala:LEI.fala,seed:LEI.seed,cs:LEI.cs.map(c=>({...c,av:undefined})),rod:R?{...R}:null};
+  if(fz==="pronto")o.rods=LEI.rods;return o}
+function leiHostTick(){const O=LEI_ON;if(!O||O.papel!=="host"||O.ocup)return;const corpo={sala:O.sala,av:LEI.fase==="lobby"?1:0,st:LEI.fase==="lobby"||LEI.fase==="lconv"?"lobby":"jogo"};
+  if(LEI.fase!=="lobby"&&LEI.fase!=="lconv"&&LEI.cs){const s=leiSnap(),k=JSON.stringify(s),R=LEI.rod,agora=Date.now();
+    if(k!==O.ultK||(R&&R.fase==="lance"&&agora-O.ultT>3000)||O.seq<3||s.fase==="pronto"){if(R)s.rod.rest=LEI_T-(agora-R.t0);if(O.seq<4||O.seq%20===0)s.avs=LEI.cs.map(c=>c.av||"");O.seq++;corpo.est=JSON.stringify(s);corpo.seq=O.seq;O.ultK=k;O.ultT=agora;if(s.fase==="pronto")O.pronto=(O.pronto||0)+1}}
+  if(O.pronto>=3){corpo.st="fim";leiOnParar()}
+  O.ocup=1;amgPost("leiHost",corpo).then(j=>{O.ocup=0;if(j.erro)return;
+    if(j.mem){const av={};(O.mem||[]).forEach(m=>av[m.jog]=m.av);O.mem=j.mem.map(m=>({...m,av:m.av!=null?m.av:av[m.jog]}));if(LEI.fase==="lobby"&&aba==="leilao"&&!document.querySelector(".veu"))render()}
+    (j.cmds||[]).forEach(x=>leiCmd(x.de,x.cmd));
+    if(LEI.cs&&LEI.fase!=="lobby"&&LEI.fase!=="lconv"){const agora=j.agora||Date.now();LEI.cs.forEach((c,i)=>{if(!c.jid||c.bot||i===0)return;const m=(O.mem||[]).find(x=>x.jog===c.jid);
+      if(!m||m.st==="saiu"||agora-(m.tc||0)>25000){c.bot=1;c.caiu=1;c.est=leiPick(LEI_ESTILOS);LEI.fala=`${c.nome} saiu. O robô assume os lances dele!`;const R=LEI.rod;
+        if(R&&R.fase==="lance"&&R.part.includes(i)&&R.lances[i]==null){R.lances[i]=leiLanceBot(c,LEI_JOG[R.ji],R);leiTodos()}leiRedesenha()}})}}).catch(()=>{O.ocup=0})}
+function leiCmd(de,cmd){if(!cmd||!LEI.cs)return;const i=LEI.cs.findIndex(c=>c.jid===de),R=LEI.rod;if(i<1)return;
+  if(cmd.t==="lance"&&R&&R.fase==="lance"&&R.ji===cmd.ji&&(R.desemp?1:0)===(cmd.d?1:0)&&R.part.includes(i)&&R.lances[i]==null){R.lances[i]=Math.max(100,Math.min(leiMax(LEI.cs[i]),Math.round(+cmd.v||100)));leiRedesenha();leiTodos()}}
+function leiOnMontar(){const O=LEI_ON,me=leiMeuId(),hum=(O.mem||[]).filter(m=>m.st==="ok"||m.st==="pronto").slice(0,5),fs=Object.keys(LEI_FORM);
+  const eu=leiNovoComp(G.user.coach||"Você",LEI.time,leiAvCurto(),0,LEI.form);eu.jid=me;const cs=[eu];
+  hum.forEach(m=>{const nm=m.nome||"Jogador",c=leiNovoComp(nm,m.time||("Time do "+nm),m.av||"",0,LEI_FORM[m.form]?m.form:leiPick(fs));c.jid=m.jog;cs.push(c)});
+  const nomes=[...LEI_BOTS].sort(()=>Math.random()-.5),tms=[...LEI_TIMES].sort(()=>Math.random()-.5),avs=typeof AVATARES!=="undefined"?AVATARES.map((_,i)=>i).sort(()=>Math.random()-.5):[];
+  for(let k=0;k<(O.bots||0)&&cs.length<6;k++){const nm=nomes[k];cs.push(leiNovoComp(nm,tms[k].replace("{n}",nm),avs.length?AVATARES[avs[k]]:"",1,leiPick(fs)))}
+  cs.forEach((c,i)=>c.o=i);LEI.cs=cs;LEI.usados={};LEI.fala="Bem-vindos ao Leilão FUT Master! Preparem as plaquinhas.";LEI.fase="sala";LEI.rod=null;LEI.val=100;LEI.online=1}
+/* convidado */
+function leiConvTick(){const O=LEI_ON;if(!O||O.papel!=="conv"||O.ocup)return;const cmds=O.cmds.slice();O.ocup=1;
+  amgPost("leiConv",{sala:O.sala,desde:O.desde||0,cmds}).then(j=>{O.ocup=0;if(LEI_ON!==O)return;if(j.erro){toastErro("A sala do leilão fechou.");leiOnParar();LEI={fase:"capa"};aba="jogar";render();return}
+    O.cmds.splice(0,cmds.length);if(j.st==="saiu"){toastErro("O anfitrião saiu do leilão.");leiOnParar();LEI={fase:"capa"};aba="jogar";render();return}
+    if(j.est){O.desde=j.seq;try{leiAplicarSnap(JSON.parse(j.est))}catch(e){}}}).catch(()=>{O.ocup=0})}
+function leiAplicarSnap(S){const O=LEI_ON,k=S.cs.findIndex(c=>c.jid===leiMeuId());
+  if(k<0){toastErro("O leilão começou sem você.");leiOnParar();LEI={fase:"capa"};aba="jogar";render();return}
+  if(S.avs)O.avs=S.avs;const ord=[k,...S.cs.map((_,i)=>i).filter(i=>i!==k)],nv={};ord.forEach((o,n)=>nv[o]=n);const m=i=>nv[i],mo=o=>{const r={};Object.keys(o||{}).forEach(x=>r[m(+x)]=o[x]);return r};
+  const cs=ord.map(o=>({...S.cs[o],av:(O.avs||[])[o]||""})),old=LEI.rod;let R=null;
+  if(S.rod){const r=S.rod;R={...r,part:(r.part||[]).map(m),lances:mo(r.lances),ant:r.ant?mo(r.ant):r.ant,emp:r.emp?r.emp.map(m):r.emp,venc:r.venc!=null?m(r.venc):r.venc,t0:Date.now()-(LEI_T-(r.rest||0))};
+    const mesmo=old&&old.ji===R.ji&&(old.desemp?1:0)===(R.desemp?1:0);if(mesmo&&R.fase==="lance"&&old.lances&&old.lances[0]!=null&&R.lances[0]==null)R.lances[0]=old.lances[0];
+    if(!mesmo)LEI.painel=0;if(R.fase==="vendido"&&R.venc===0&&!(old&&old.fase==="vendido"&&old.ji===R.ji)){try{somDinheiro();vibrar("premio")}catch(e){}}}
+  LEI.cs=cs;LEI.rod=R;LEI.fala=S.fala;LEI.seed=S.seed;LEI.online=1;LEI.val=Math.max(100,Math.min(LEI.val||100,leiMax(cs[0])));
+  if(S.fase==="pronto"&&S.rods){cs.forEach(c=>{c.v=c.e=c.d=c.gp=c.gc=0;delete c.st});LEI.rods=S.rods.map(jg=>jg.map(x=>({...x,a:m(x.a),b:m(x.b),ok:0})));
+    LEI.meus=[];LEI.rods.forEach((jg,r)=>jg.forEach((x,q)=>{if(x.a===0||x.b===0)LEI.meus.push([r,q])}));LEI.mi=-1;LEI.ap=0;LEI.fase="pronto";LEI.tut=null;leiOnParar();render();return}
+  LEI.fase=S.fase;if(R&&R.fase==="lance"){clearInterval(LEI.tm);LEI.tm=setInterval(leiTick,200)}
+  const ae=document.activeElement;if(ae&&ae.classList&&ae.classList.contains("lei-barra"))return;leiRedesenha()}
+function leiOnAceitar(sala){fecharModal();if(!G||!G.user)return;amgPost("leiResp",{sala,ok:1,nome:G.user.coach||"Jogador",av:leiAvCurto()}).then(j=>{if(j.erro){toastErro(j.erro);return}
+  clearInterval(LEI.tm);LEI={fase:"prep",form:"1-2-1",time:""};LEI_ON={sala,papel:"conv",cmds:[],desde:0};LEI_ON.tm=setInterval(leiConvTick,900);aba="leilao";window.scrollTo(0,0);render()}).catch(()=>toastErro("Sem conexão."))}
+/* telas */
+function leiTelaConv(){const me=leiMeuId(),L=(AMG.rank||[]).filter(r=>r.on&&r.id!==me),sel=LEI.sel||{};
+  return `<div class="lei-meio"><div class="lei-leila"><img src="img/leilao-leila.jpg" alt="Leila"><p>Quem você quer chamar para o leilão?</p></div>
+    ${L.length?`<div class="lei-on-lista">${L.map(r=>`<button class="lei-on-it${sel[r.id]?" sel":""}" data-a="lei_osel" data-v="${r.id}"><span class="lei-av" style="width:36px;height:36px">${r.av?`<img src="${r.av}" alt="">`:`<b>${esc(leiIni(r.nome||"?"))}</b>`}</span><b>${esc(r.nome)}</b><small>${esc(r.clube||"")}</small><i>${sel[r.id]?"✔":""}</i></button>`).join("")}</div>
+      <button class="lei-prox sec" data-a="lei_otodos">Marcar todos (${L.length})</button>`:`<p class="lei-dica">${AMG.rank?"Ninguém online agora. Você pode abrir a sala e completar com bots.":"Carregando quem está online..."}</p>`}
+    <button class="lei-prox" data-a="lei_ocriar">${Object.keys(sel).length?`Convidar ${Object.keys(sel).length} e abrir a sala ›`:"Abrir a sala ›"}</button><button class="lei-sair2" data-a="lei_oatual">Atualizar lista</button></div>`}
+function leiTelaLobby(){const O=LEI_ON||{},mem=(O.mem||[]).filter(m=>m.st!=="nao"),ok=mem.filter(m=>m.st==="ok"||m.st==="pronto").length,tot=1+ok+(O.bots||0),meuAv=leiAvCurto();
+  const stt={conv:"⏳ convidado",ok:"✅ aceitou, montando o time",pronto:"✔ pronto",saiu:"saiu"};
+  return `<div class="lei-meio"><div class="lei-leila"><img src="img/leilao-leila.jpg" alt="Leila"><p>Sala aberta! Quando quiser, comece o leilão.</p></div>
+    <div class="lei-on-lista"><div class="lei-on-it sel"><span class="lei-av" style="width:36px;height:36px">${meuAv?`<img src="${meuAv}" alt="">`:"<b>EU</b>"}</span><b>${esc(G.user.coach||"Você")}</b><small>${esc(LEI.time)} · anfitrião</small><i>✔</i></div>
+      ${mem.map(m=>{const r=(AMG.rank||[]).find(x=>x.id===m.jog)||{},av=m.av||r.av;return `<div class="lei-on-it${m.st==="pronto"?" sel":""}"><span class="lei-av" style="width:36px;height:36px">${av?`<img src="${av}" alt="">`:`<b>${esc(leiIni(m.nome||r.nome||"?"))}</b>`}</span><b>${esc(m.nome||r.nome||m.jog)}</b><small>${m.time?esc(m.time)+" · ":""}${stt[m.st]||m.st}</small></div>`}).join("")}
+      ${Array.from({length:O.bots||0},()=>`<div class="lei-on-it"><span class="lei-av" style="width:36px;height:36px"><b>🤖</b></span><b>Bot</b><small>robô</small></div>`).join("")}</div>
+    <div class="lei-qtd"><button data-a="lei_obot" data-v="-1">− Bot</button><b class="num lei-on-tot">${tot}/6</b><button data-a="lei_obot" data-v="1">+ Bot</button></div>
+    <button class="lei-prox" data-a="lei_oini"${tot<2?" disabled":""}>🔨 Iniciar leilão (${tot})</button><button class="lei-sair2" data-a="lei_oconv">Convidar mais</button></div>`}
+function leiTelaEspera(){return `<div class="lei-meio"><div class="lei-leila"><img src="img/leilao-leila.jpg" alt="Leila"><p>Time pronto! Aguardando o anfitrião começar o leilão...</p></div><p class="lei-dica">${esc(LEI.time)} · ${LEI.form}</p><div class="lei-campo-g">${leiCampo({form:LEI.form,slots:LEI_FORM[LEI.form].map(()=>null)},170,1)}</div></div>`}
+/* ações do online (chamadas no começo de leiAcao); devolve true se tratou */
+function leiAcaoOn(a,v){const O=LEI_ON;
+  switch(a){
+  case "lei_amigos":if(!conta()){toastErro("Abra o Ranking uma vez para criar sua conta online.");return true}clearInterval(LEI.tm);LEI={fase:"prep",form:LEI.form||"1-2-1",time:LEI.time||"",amigos:1};render();return true;
+  case "lei_maquina":LEI.amigos=0;return false;
+  case "lei_osel":LEI.sel=LEI.sel||{};if(LEI.sel[v])delete LEI.sel[v];else LEI.sel[v]=1;render();return true;
+  case "lei_otodos":LEI.sel={};(AMG.rank||[]).filter(r=>r.on&&r.id!==leiMeuId()).forEach(r=>LEI.sel[r.id]=1);render();return true;
+  case "lei_oatual":amgPost("ranking",{}).then(j=>{if(j.ranking)AMG.rank=j.ranking;render()}).catch(()=>{});return true;
+  case "lei_ocriar":{const convs=Object.keys(LEI.sel||{});
+    if(O&&O.papel==="host"){if(convs.length)amgPost("leiConvidar",{sala:O.sala,convs}).catch(()=>{});LEI.sel={};LEI.fase="lobby";render();return true}
+    amgPost("leiCriar",{convs}).then(j=>{if(!j.sala){toastErro("Não deu para abrir a sala.");return}LEI_ON={sala:j.sala,papel:"host",seq:0,bots:0,mem:[]};LEI_ON.tm=setInterval(leiHostTick,900);LEI.sel={};LEI.fase="lobby";render()}).catch(()=>toastErro("Sem conexão."));return true}
+  case "lei_oconv":LEI.fase="lconv";render();return true;
+  case "lei_obot":if(O){const ok=(O.mem||[]).filter(m=>m.st==="ok"||m.st==="pronto").length;O.bots=Math.max(0,Math.min(5-ok,(O.bots||0)+(+v)))}render();return true;
+  case "lei_oini":{if(!O)return true;leiOnMontar();window.scrollTo(0,0);if(!perfil().leiTut){LEI.tut=0;render();return true}render();setTimeout(()=>{if(LEI.fase==="sala")leiComecar()},1800);return true}
+  case "lei_osim":leiOnAceitar(v);return true;
+  case "lei_onao":fecharModal();amgPost("leiResp",{sala:v,ok:0}).catch(()=>{});return true;
+  case "lei_sala":
+    if(O&&O.papel==="conv"){if(!(LEI.time||"").trim()||LEI.time.trim().length<3){toastErro("Dê um nome ao time (3 letras ou mais).");return true}LEI.time=LEI.time.trim();
+      amgPost("leiPrep",{sala:O.sala,time:LEI.time,form:LEI.form}).catch(()=>{});LEI.fase="espera";render();return true}
+    if(LEI.amigos){if(!(LEI.time||"").trim()||LEI.time.trim().length<3){toastErro("Dê um nome ao time (3 letras ou mais).");return true}LEI.time=LEI.time.trim();LEI.fase="lconv";LEI.sel={};render();leiAcaoOn("lei_oatual");return true}
+    return false;
+  case "lei_lance":{if(!O||O.papel!=="conv")return false;const R=LEI.rod;if(!R||R.fase!=="lance")return true;R.lances[0]=LEI.val;LEI.painel=0;O.cmds.push({t:"lance",ji:R.ji,d:R.desemp?1:0,v:LEI.val});render();return true}
+  case "lei_sairq":case "lei_sair":if(O){if(a==="lei_sairq"&&!confirm("Sair do leilão online?"))return true;leiOnSair();clearInterval(LEI.tm);LEI={fase:"capa"};aba="jogar";window.scrollTo(0,0);render();return true}return false;
+  case "lei_capa":case "lei_modo":case "lei_denovo":if(O)leiOnSair();return false}
+  return false}
+function leiAcao(a,v){const ti=document.getElementById("lei-time");if(ti)LEI.time=ti.value;if(leiAcaoOn(a,v))return;
   switch(a){
   case "lei_breve":toast("Leilão FUT Master: em breve!");return;
   case "lei_abrir":if(!reLiberado()){toast("Leilão FUT Master: em breve!");return}if(!LEI.cs||LEI.fase==="fim")LEI={fase:"capa"};aba="leilao";window.scrollTo(0,0);break;
