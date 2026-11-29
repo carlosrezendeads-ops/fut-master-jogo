@@ -3904,7 +3904,8 @@ function fmtDataLonga(ms){const d=new Date(ms);return fmtData(d)+"/"+d.getFullYe
 function novoFimContrato(mMin,mMax){return hojeJogo()+Math.round((mMin+Math.random()*(mMax-mMin))*30.4*DIA_MS)}
 // todo jogador do seu clube tem data de fim de contrato (mínimo 6 meses); quem chega sem data ganha uma aleatória
 /* aposentadoria: cada jogador tem uma idade sorteada entre 36 e 40 (quem já passou disso joga pelo menos mais um ano) */
-function idadeApos(p){if(p.apos==null)p.apos=Math.max(ri(36,40),p.age+1);return p.apos}
+function idadeApos(p){if(p.prime)return 99; // 29/11: Prime não se aposenta
+  if(p.apos==null)p.apos=Math.max(ri(36,40),p.age+1);return p.apos}
 // fim do contrato não passa do fim da temporada em que ele se aposenta
 const limiteApos=p=>new Date(G.year+Math.max(0,idadeApos(p)-p.age),11,31,12).getTime();
 function garantirContratos(){if(!G||!G.user)return;jogadoresDo(G.user.club).forEach(p=>{if(!p.ctFim){p.ctFim=novoFimContrato(6,Math.max(7,(p.ct||2)*12));delete p.ctAcabou}const lim=limiteApos(p);if(p.ctFim>lim)p.ctFim=lim})}
@@ -5256,6 +5257,7 @@ function proximaTemporada(){
       else{p.ct=(p.ct??2)-1;if(p.ct<=0){saidas.push(p.n);p.club=null;delete p.ct}}}
   });tocou();
   Object.values(G.players).forEach(p=>{
+    if(p.prime)return; // 29/11: Prime não envelhece (fica no auge)
     p.age++;
     if(p.club===uid){
       if(p.age<=23)p.ov=Math.min(p.pot,p.ov+ri(0,2));
@@ -5402,7 +5404,7 @@ function abrirSeletorCor(inp){
 }
 document.addEventListener("click",ev=>{const i=ev.target.closest&&ev.target.closest('input[type="color"]');if(!i)return;ev.preventDefault();abrirSeletorCor(i)},true);
 /* app instalado: confere se o site tem versão nova e recarrega (o número é trocado pelo publicar-site.sh) */
-const VERSAO="1795976383";
+const VERSAO="1795977144";
 function versaoOk(){if(CARGA.verOk)return;CARGA.verOk=true;if(abertura&&CARGA.intro)render()} // 02/11: a logo só aparece depois de conferir a versão (sem logo dobrada)
 function checarVersao(){
   if(VERSAO.startsWith("__")||!/^https?:/.test(location.protocol)){versaoOk();return}
@@ -5801,7 +5803,7 @@ const REGRAS=[
  ["🏋️","Pontos de treino",["Servem para evoluir os jogadores: cada ponto no atributo principal dá +1 de força (metade disso acima de 85).","Bola Dourada: só em vitória de partida do campeonato (liga). Quanto mais gols, maior a chance: 2 gols = 15% (1 ponto) · 3 gols = 25% (1) · 4 gols = 30% (2 pontos) · 5 a 7 gols = 40% (2) · 8 ou mais = 50% (3 pontos). Vitória por 1 gol não dá bola.","No fim do campeonato, os 3 primeiros também ganham pontos de treino.","Toque na bola para estourar e distribua os pontos em sequência. Também dá para treinar habilidades especiais: cobrador de pênaltis, de faltas, pegador de pênaltis e reflexos."]],
  ["🛒","Mercado e loja",["A loja renova a cada 2 horas, com jogadores e técnicos. Às vezes aparece uma oportunidade com bom preço ou um craque em destaque de time grande.","Os jogadores da loja mudam com a sua divisão: quanto mais alto o clube, melhores as opções. Nas duas primeiras divisões aparecem também jogadores de outros países, principalmente na elite.","Lendas: pagas com cupons dourados ou com muito dinheiro. Têm passivas especiais. Aparecem bastante na primeira divisão e raramente na segunda.","Na janela de transferências são até 3 contratações. Jogador forte pode recusar clube de divisão baixa.","Outros clubes mandam propostas pelos seus jogadores (caixa de entrada ✈️): você vende ou empresta."]],
  ["📋","Técnicos",["O técnico dá bônus de ataque e defesa ao time todo e acelera a evolução dos jogadores. Cada um tem passivas (efeitos em certas situações do jogo).","Para contratar paga as luvas; trocar de técnico custa 6 meses de salário do atual. Toque em qualquer técnico para ver o perfil completo."]],
- ["📝","Contratos",["Todo jogador tem data de fim de contrato. Quando vence, o diretor avisa: renove ou venda, senão ele sai de graça no fim da temporada.","Jogadores se aposentam entre 36 e 40 anos."]],
+ ["📝","Contratos",["Todo jogador tem data de fim de contrato. Quando vence, o diretor avisa: renove ou venda, senão ele sai de graça no fim da temporada.","Jogadores se aposentam entre 36 e 40 anos. Jogadores e técnicos Prime não envelhecem nem se aposentam."]],
  ["💰","Dinheiro",["Entram: bilheteria, prêmios, patrocinadores, material esportivo, transmissão de TV e vendas. Saem: salários e custos todo mês.","Se faltar, dá para pegar empréstimo (com juros). Cupons dourados podem ser trocados por dinheiro (e vice-versa) no Câmbio da loja."]],
  ["🏟️","Estádio e clube",["Amplie e reforme o estádio para ter mais público e renda.","Na aba Clube você edita escudo, uniformes, logos na camisa e vê a sala de troféus. O diretor do clube dá avisos importantes."]],
  ["⭐","Nível do dono",["Cada partida dá XP: vitória 50, empate 25, derrota 10. São 30 níveis, cada um com prêmio em dinheiro e cupons, e com um título novo (Sonhador, Cartola, Presidente, Lenda…)."]],
