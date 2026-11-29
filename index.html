@@ -1132,6 +1132,7 @@ nav.abas button{font-size:11px}
 .ntt.dif .ntt-jogar{border-color:#f3e8ff;background:linear-gradient(180deg,#e9d5ff,#a855f7 45%,#6d28d9);color:#fff;text-shadow:0 2px 0 #4c1d95}
 .folha-natal.nt-dif{background:linear-gradient(180deg,#4c1d95,#2e0854 45%,#1e0540)!important;border-color:rgba(216,180,254,.75)!important;box-shadow:0 0 30px rgba(192,132,252,.5)!important}
 .folha-natal.nt-dif h2,.folha-natal.nt-dif .r9-tit{color:#e9d5ff!important}.folha-natal.nt-dif .botoes .btn:not(.prim){background:#2e0854;border-color:rgba(216,180,254,.6)}.folha-natal.nt-dif .nt-di,.folha-natal.nt-dif .nt-geral{background:rgba(30,5,64,.55)}
+.ntc-toque{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.7);border:1.5px solid #ffd23f;color:#fff;font-size:12.5px;font-weight:800;animation:ntToque 1.2s ease-in-out infinite}@keyframes ntToque{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.08);box-shadow:0 0 12px #ffd23f}}
 .ntt-modos{display:flex;gap:8px;justify-content:center;margin:0 0 12px}.ntt-modos button{min-width:120px;padding:8px 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.5);color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center}.ntt-modos button b{font-size:16px}.ntt-modos button small{font-size:11.5px;opacity:.8}.ntt-modos button.on{border-color:#ffd23f;background:rgba(255,210,63,.22);box-shadow:0 0 12px rgba(255,210,63,.45)}.ntt-modos button.tranc{opacity:.6}
 .nt-info-h{margin:14px 0 2px}.nt-seta{margin-left:auto;font-size:24px;color:#ffd23f}
 .ntt-topo{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:10px 0 12px}
@@ -5354,7 +5355,7 @@ function abrirSeletorCor(inp){
 }
 document.addEventListener("click",ev=>{const i=ev.target.closest&&ev.target.closest('input[type="color"]');if(!i)return;ev.preventDefault();abrirSeletorCor(i)},true);
 /* app instalado: confere se o site tem versão nova e recarrega (o número é trocado pelo publicar-site.sh) */
-const VERSAO="1795909439";
+const VERSAO="1795912048";
 function versaoOk(){if(CARGA.verOk)return;CARGA.verOk=true;if(abertura&&CARGA.intro)render()} // 02/11: a logo só aparece depois de conferir a versão (sem logo dobrada)
 function checarVersao(){
   if(VERSAO.startsWith("__")||!/^https?:/.test(location.protocol)){versaoOk();return}
@@ -7437,17 +7438,20 @@ function natalSortear(){let i,j,g=0;do{i=Math.floor(Math.random()*NATAL.length);
 /* card (banner) de cada time: arte de fundo img/natal-arte-<k>.jpg (mesmo design, muda a cor) + escudo, nome e elenco por cima */
 function natalCard(T){return `<div class="ntc" style="--c1:${T.c1};--c2:${T.c2};background-image:url(img/natal-arte-${T.k}.jpg)" role="img" aria-label="${esc(T.nome)}"></div>`} // arte única do time (cenário + 5 destaques + nome), montada em squads/squad-jogos/rascunhos/natal/compor.py
 /* sorteio: os 5 cards passam de lado como roleta (desacelerando) até parar no time; depois aparece o desafio */
-function natalRoleta(){const [i,j]=natalSortear(),T=NATAL[i],d=T.des[j],V=7,seq=[];for(let v=0;v<V;v++)NATAL.forEach(t=>seq.push(t));seq.push(...NATAL.slice(0,i+2));const alvo=V*NATAL.length+i;
+let NT_SORT=null; // 28/11: último sorteio [time,desafio] (ver escalação e voltar sem sortear de novo)
+function natalRoleta(fix){const [i,j]=fix||natalSortear(),T=NATAL[i],d=T.des[j],V=7,seq=[];for(let v=0;v<V;v++)NATAL.forEach(t=>seq.push(t));seq.push(...NATAL.slice(0,i+2));const alvo=V*NATAL.length+i;
   modal(`<div class="nt nt-sort"><p class="nt-tag">🎲 Sorteando o desafio...</p>
     <div class="ntr"><div class="ntr-trilho" id="ntr">${seq.map(t=>natalCard(t)).join("")}</div><i class="ntr-seta"></i></div>
     <div class="nt-sort-r" id="nt-sr" hidden><div class="nt-di on nt-sort-d"><span class="nt-sd-seta">➤</span><p>${esc(d[2])}</p><b class="nt-li num">+${natalLi(d[3])}${icoLioneta(18)}</b></div>
       <p class="nt-dica">💡 ${esc(T.dica)}</p>
-      <div class="botoes"><button class="btn" data-a="ntver" data-v="${i}">Ver escalação</button><button class="btn prim" data-a="ntjogar" data-v="${i}:${j}">⚽ Jogar</button></div>
+      <div class="botoes"><button class="btn" data-a="ntsortver" data-v="${i}:${j}">Ver escalação</button><button class="btn prim" data-a="ntjogar" data-v="${i}:${j}">⚽ Jogar</button></div>
       <button class="btn mini nt-outro" data-a="fechar">‹ Voltar</button></div></div>`);natalFolha();
   const tr=document.getElementById("ntr");if(!tr)return;const cs=tr.children,box=tr.parentElement,W=box.clientWidth,cw=cs[0].offsetWidth,gap=12,x=-(alvo*(cw+gap))+(W-cw)/2;
+  NT_SORT=[i,j];const fim=()=>{const c=cs[alvo];if(c){c.classList.add("ganhou");c.dataset.a="ntsortver";c.dataset.v=i+":"+j;c.style.cursor="pointer";c.insertAdjacentHTML("beforeend",`<span class="ntc-toque">👆 Toque para ver o time</span>`)}};
+  if(fix){tr.style.transform=`translateX(${x}px)`;fim();const tg=document.querySelector(".nt-sort .nt-tag");if(tg)tg.textContent="🎄 Seu desafio";const r=document.getElementById("nt-sr");if(r)r.hidden=false;return}
   tr.style.transform=`translateX(${(W-cw)/2}px)`;try{if(!somArquivo("roleta",false,.8))somCaixaCarga(3)}catch(e){}
   requestAnimationFrame(()=>requestAnimationFrame(()=>{tr.style.transition="transform 5s cubic-bezier(.08,.7,.1,1)";tr.style.transform=`translateX(${x}px)`}));
-  setTimeout(()=>{const c=cs[alvo];if(c)c.classList.add("ganhou");const tg=document.querySelector(".nt-sort .nt-tag");if(tg)tg.textContent="🎄 Seu desafio";const r=document.getElementById("nt-sr");if(r)r.hidden=false;try{somCaixaBoom()}catch(e){}},5100)}
+  setTimeout(()=>{fim();const tg=document.querySelector(".nt-sort .nt-tag");if(tg)tg.textContent="🎄 Seu desafio";const r=document.getElementById("nt-sr");if(r)r.hidden=false;try{somCaixaBoom()}catch(e){}},5100)}
 function modalNatal(){const tot=natalTotal();
   modal(`<div class="nt"><div class="nt-topo"><i class="nt-luzes"></i><p class="nt-tag">🎄 Evento especial</p><h2>Feliz Natal</h2><p>Supere os desafios e ganhe prêmios lendários</p></div>
     <div class="nt-geral"><div class="nt-gl"><b>Progresso do evento</b><span class="num">${tot}/15 desafios</span></div><div class="nt-barra"><i style="width:${tot/15*100}%"></i></div>
@@ -7470,7 +7474,7 @@ function modalNatalTime(i){const T=NATAL[i],P=POS_FORM[T.form],fe=natalFeitos(T.
       <div class="nt-des">${T.des.map((d,j)=>`<div class="nt-di${fe[j]?" on":""}"><span>${fe[j]?"✅":"⬜"}</span><p>${esc(d[2])}</p><b class="nt-li num">${natalLi(d[3])}${icoLioneta(16)}</b></div>`).join("")}</div>
       <p class="nt-def">🏅 Bônus por completar os 3: ${n===3?"<b>conquistado!</b>":`+${natalLi(NATAL_BONUS)} ${icoLioneta(14)}`}</p></div>
     <p class="nt-dica">Em cada partida contra este time, 1 desafio é sorteado. Cumpriu, ganhou as Lionetas dele.</p>`:""}
-    <div class="botoes">${NT_TI===2?`<button class="btn prim" data-a="fechar">Fechar</button>`:`${NT_TI?`<button class="btn" data-a="ntregras">‹ Voltar</button>`:""}<button class="btn prim" data-a="ntsortear">⚽ Jogar</button>`}</div></div>`);natalFolha()}
+    <div class="botoes">${NT_TI===3&&NT_SORT?`<button class="btn" data-a="ntsortvolta">‹ Voltar</button><button class="btn prim" data-a="ntjogar" data-v="${NT_SORT[0]}:${NT_SORT[1]}">⚽ Jogar</button>`:NT_TI===2?`<button class="btn prim" data-a="fechar">Fechar</button>`:`${NT_TI?`<button class="btn" data-a="ntregras">‹ Voltar</button>`:""}<button class="btn prim" data-a="ntsortear">⚽ Jogar</button>`}</div></div>`);natalFolha()}
 function modalNatalJog(i,k){const T=NATAL[i],p=natalJog(T,k),f=natalFoto(p.n,T.k);
   modal(`<div class="lc dia${natalModoVer()==="f"?" ouro":""}"><i class="dia-fa"></i><div class="lc-topo"><span class="lc-selo">◆ PRIME ◆</span><b class="ov ov-lenda num lc-ov">${p.ov}</b></div>
     <div class="lc-foto">${f?`<svg viewBox="0 0 100 112" width="150" height="168" aria-hidden="true"><image href="${f}" width="100" height="112"/></svg>`:`<span class="lenda-sel lc-sem">★</span>`}<span class="posb ${p.pos}">${p.pos}</span></div>
@@ -11582,6 +11586,8 @@ if(v!=="tabela"){}window.scrollTo(0,0);break;
       el.classList.add("explode");if(typeof somConquista==="function")somConquista();
       setTimeout(()=>{render();modalBola(gan)},800);return}
     case "vertime":{const c=G.clubs[v];if(c&&c.natal){const i=NATAL.findIndex(T=>T.k===c.natal);if(i>=0){NT_TI=2;modalNatalTime(i);return}}modalTime(v);return}
+    case "ntsortver":{const [a,b]=String(v).split(":").map(Number);NT_SORT=[a,b];NT_TI=3;modalNatalTime(a);return}
+    case "ntsortvolta":if(NT_SORT)natalRoleta(NT_SORT);return;
     case "ntvolta":modalNatalTime(+v);return;
     case "edlogin":modal(`<h3>Login do editor</h3><label class="campo"><span>Senha</span><input id="ed-senha" type="password" inputmode="numeric" maxlength="10" autocomplete="off"></label><div class="botoes"><button class="btn" data-a="fechar">Cancelar</button><button class="btn prim" data-a="edentrar">Entrar</button></div>`);setTimeout(()=>{const i=document.getElementById("ed-senha");if(i)i.focus()},50);return;
     case "edentrar":{const s=(document.getElementById("ed-senha")||{}).value;if(s===SENHA_EDITOR){editorOn=true;try{sessionStorage.setItem("fut-editor","1")}catch(e){}fecharModal();toast("Modo editor ativado.");break}toastErro("Senha incorreta.");return;}
