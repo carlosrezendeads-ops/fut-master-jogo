@@ -5404,7 +5404,7 @@ function abrirSeletorCor(inp){
 }
 document.addEventListener("click",ev=>{const i=ev.target.closest&&ev.target.closest('input[type="color"]');if(!i)return;ev.preventDefault();abrirSeletorCor(i)},true);
 /* app instalado: confere se o site tem versão nova e recarrega (o número é trocado pelo publicar-site.sh) */
-const VERSAO="1795998807";
+const VERSAO="1795998941";
 function versaoOk(){if(CARGA.verOk)return;CARGA.verOk=true;if(abertura&&CARGA.intro)render()} // 02/11: a logo só aparece depois de conferir a versão (sem logo dobrada)
 function checarVersao(){
   if(VERSAO.startsWith("__")||!/^https?:/.test(location.protocol)){versaoOk();return}
@@ -7304,7 +7304,7 @@ function natalModo(){return perfil().natalModo==="d"&&natalFacilOk()?"d":"f"}
 function natalFeitos(k,m){m=m||natalModo();const P=perfil(),N=(m==="d"?P.natal:P.natalF)||{};return N[k]||[0,0,0]}
 function natalTotal(m){return NATAL.reduce((a,T)=>a+natalFeitos(T.k,m).filter(Boolean).length,0)}
 function natalModoVer(){return G&&G.amgM&&G.amgM.ev?(G.amgM.evModo||"d"):natalModo()} // 28/11: cor dos cards = modo da partida montada (pré-jogo) ou o escolhido
-function natalLi(v,m){return (m||natalModo())==="f"?Math.round(v/2):v}
+function natalLi(v,m){return (m||natalModo())==="f"?Math.round(v*.4):v} // 29/11: Fácil = metade −20% (40%)
 /* números da partida do evento */
 function natalPosse(V,F){const me=V.lado,o=me==="h"?"a":"h",mid=s=>{const L=V.L[s],sl=FORMACOES[L.form].s;return L.xi.filter((id,i)=>id!=null&&(sl[i]==="VOL"||sl[i]==="MEI")).length};
   const gm=gritoAtivo(V.L[me]),perde=me==="h"?V.ga-V.gh:V.gh-V.ga,c=G.clubs[V.L[o].cid]||{};
@@ -7472,10 +7472,10 @@ function natalModosHTML(){const m=natalModo(),ok=natalFacilOk(),tf=natalTotal("f
   return `<div class="ntt-modos"><button class="${m==="f"?"on":""}" data-a="ntmodo" data-v="f"><b>Fácil</b><small>${tf}/15</small></button><button class="${m==="d"?"on":""}${ok?"":" tranc"}" data-a="ntmodo" data-v="d"><b>${ok?"":"🔒 "}Difícil</b><small>${ok?natalTotal("d")+"/15":"Complete o Fácil"}</small></button></div>`}
 /* regras do evento (ícone i da sala) */
 function modalNatalRegras(){modal(`<div class="nt nt-regras"><img class="nt-reg-ic" src="img/ntic-info.png" alt=""><h2 style="margin:0">Como funciona</h2>
-  <ol><li>O evento tem 2 modos. <b>Fácil</b>: os times lendários jogam com a força de um time da Série A e os desafios dão metade das Lionetas. <b>Difícil</b>: os times jogam no auge, quase invencíveis, e dão as Lionetas completas. O Difícil abre quando você cumpre os 15 desafios do Fácil.</li>
+  <ol><li>O evento tem 2 modos. <b>Fácil</b>: os times lendários jogam com a força de um time da Série A e os desafios dão menos Lionetas (40% do Difícil). <b>Difícil</b>: os times jogam no auge, quase invencíveis, e dão as Lionetas completas. O Difícil abre quando você cumpre os 15 desafios do Fácil.</li>
   <li>Toque em <b>JOGAR</b>: o jogo sorteia um dos <b>5 times lendários</b> e um <b>desafio</b> para aquela partida.</li>
   <li>Você enfrenta o time lendário com o <b>time da sua carreira</b>. A partida do evento não cansa nem machuca seus jogadores.</li>
-  <li>Cumpriu o desafio? Ganha de <b>50 a 150 Lionetas</b> ${icoLioneta(16)} no Difícil (25 a 75 no Fácil), conforme o desafio, <b>toda vez</b> que cumprir. Jogue quantas vezes quiser.</li>
+  <li>Cumpriu o desafio? Ganha de <b>50 a 150 Lionetas</b> ${icoLioneta(16)} no Difícil (20 a 60 no Fácil), conforme o desafio, <b>toda vez</b> que cumprir. Jogue quantas vezes quiser.</li>
   <li>Cada time tem <b>3 desafios</b> (15 no total). Completar os 3 de um time pela 1ª vez dá <b>+${natalLi(NATAL_BONUS)}</b> Lionetas. Completar os 15 do Difícil dá o <b>Emblema Lenda do Natal</b> no seu Perfil e uma <b>carta Prime aleatória</b> para o seu time.</li>
   <li>Na <b>Loja</b>, troque Lionetas por: foto do Messi para o perfil, pacote Lenda, jogador Prime, técnico lenda e pontos de atributo.</li>
   <li>Os times são quase invencíveis: use os comandos do técnico, a formação e o estilo certos para cada desafio.</li>
