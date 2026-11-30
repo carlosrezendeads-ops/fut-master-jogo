@@ -469,6 +469,7 @@ nav.abas[hidden]{display:none}
 .amg-folha h3 svg{width:22px;height:22px;vertical-align:-4px}.amg-lista{display:grid;gap:8px;max-height:58vh;overflow:auto;margin:10px 0 6px}
 .jog.of.tec-of{background:linear-gradient(135deg,#3a4048,#2a2f36);border-color:#8a939e}
 .jog.of.tec-of.tec-a{background:linear-gradient(120deg,#555b64,#8f97a2 35%,#5d646d);border-color:#e8ecf1}
+.jog.of.tec-of.tec-prime-l{background:linear-gradient(125deg,#2e0854,#7c3aed 35%,#4c1d95);border-color:#e9d5ff}.jog.of.tec-of.tec-prime-l .ov{background:radial-gradient(circle at 35% 30%,#a855f7,#4c1d95);box-shadow:inset 0 0 0 2px #e9d5ff}
 .jog.of.tec-of.tec-lenda-l{background:linear-gradient(120deg,#6b4500,#c99a1e 35%,#7a5200);border-color:#fff1a8}
 .jog.of.tec-of .ov{background:radial-gradient(circle at 35% 30%,#4a525c,#262b31);box-shadow:inset 0 0 0 2px #d9dee5,0 2px 6px rgba(0,0,0,.35)}
 .jog.of.tec-of.tec-lenda-l .ov{background:radial-gradient(circle at 35% 30%,#8a5d00,#4a3000);box-shadow:inset 0 0 0 2px #ffe28a}
@@ -2105,7 +2106,7 @@ const MANUT=false;
 <script src="img/fotos.js?v=fbcdc164"></script>
 <script src="img/fotos-vs.js?v=365600e7"></script>
 <script src="img/kit-homens.js?v=0ed6e386"></script>
-<script src="img/tec-fotos.js?v=a25c5e9f"></script>
+<script src="img/tec-fotos.js?v=1a010856"></script>
 <script src="dados/elencos.js?v=9729a958"></script>
 <script src="dados/regioes.js?v=1d168c1a"></script><script src="dados/pes.js?v=266905da"></script>
 <script src="dados/idiomas.js?v=bb7f71b0"></script>
@@ -5404,7 +5405,7 @@ function abrirSeletorCor(inp){
 }
 document.addEventListener("click",ev=>{const i=ev.target.closest&&ev.target.closest('input[type="color"]');if(!i)return;ev.preventDefault();abrirSeletorCor(i)},true);
 /* app instalado: confere se o site tem versão nova e recarrega (o número é trocado pelo publicar-site.sh) */
-const VERSAO="1795998941";
+const VERSAO="1796001100";
 function versaoOk(){if(CARGA.verOk)return;CARGA.verOk=true;if(abertura&&CARGA.intro)render()} // 02/11: a logo só aparece depois de conferir a versão (sem logo dobrada)
 function checarVersao(){
   if(VERSAO.startsWith("__")||!/^https?:/.test(location.protocol)){versaoOk();return}
@@ -8301,8 +8302,10 @@ function serieTag(p){if(p.club==null)return "Sem clube";const c=G.clubs[p.club];
 function fmtRelogio(ms){const s=Math.max(0,Math.floor(ms/1000)),hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;return `${hh}:${String(mm).padStart(2,"0")}:${String(ss).padStart(2,"0")}`}
 function linhaOferta(p){const meu=p.club===G.user.club,pr=precoPedido(p),promo=!meu&&G.diario&&G.diario.promo===p.id,dest=!meu&&G.diario&&G.diario.dest===p.id;
   return `<div class="jog of${lendaCls(p)}${promo||dest?" of-promo":""}" ${meu?"":`data-a="comprar" data-v="${p.id}" style="cursor:pointer"`}>${dest?`<span class="promo-canto dest">⭐ Destaque</span>`:promo?`<span class="promo-canto">Oportunidade</span>`:""}${linhaJog(p)}<div class="of-dir"><span class="tag serie">${esc(meu?"Contratado":serieTag(p))}</span>${meu?"":`<span class="preco-pill">${ICO_NOTA}<b class="num">${pr?dinheiro(pr):"sem custo"}</b></span>`}</div></div>`}
+/* 29/11: técnico lenda (TEC_LENDAS ou comprado) = card dourado; Prime = roxo */
+const tecCardCls=t=>tecPrimeDe(t)?" tec-prime-l":t&&(t.lenda||TEC_LENDAS.some(l=>l[0]===t.n))?" tec-lenda-l":t&&t.q>=80?" tec-a":"";
 function cartaoTecOferta(c,i,fonte,pode){const np=passivasTec(c).length;
-  return `<div class="jog of tec-of${c.q>=80?" tec-a":""}" data-a="tecver" data-v="${fonte==="d"?"d":"j"}:${i}" role="button"><div class="jfoto tec-jf">${tecRosto(c.n,52)}<span class="posb tec-pos">TÉC</span></div>
+  return `<div class="jog of tec-of${tecCardCls(c)}" data-a="tecver" data-v="${fonte==="d"?"d":"j"}:${i}" role="button"><div class="jfoto tec-jf">${tecRosto(c.n,52)}<span class="posb tec-pos">TÉC</span></div>
     <div class="nm"><b>${esc(c.n)}</b><span>Nível ${nivelTec(c.q)} · ${(((c.q)-65)/8>=0?"+":"")}${(((c.q)-65)/8).toFixed(1).replace(".",",")} atq/def${np?` · ${np} passiva${np>1?"s":""}`:""}</span>${timeTec(c)}</div>
     <div class="ov num">${c.q}</div><div class="of-dir"><span class="tag serie">Luvas</span><span class="preco-pill">${ICO_NOTA}<b class="num">${dinheiro(c.luvas)}</b></span></div></div>`}
 function destaques(){
@@ -8381,7 +8384,7 @@ const SECOES_ROSTO=[["c","Pele clara"],["a","Asiáticos"],["n","Negros"],["o","L
 function cartaoTecClube(cid){
   const c=G.clubs[cid],t=c&&(c.user?G.tec:tecDoClube(cid));if(!t)return "";
   const ef=c.user?bonusTec():bonusIA(cid),efTxt=`${ef>=0?"+":""}${ef.toFixed(1).replace(".",",")} atq/def`,np=passivasTec(t).length;
-  return `<div class="jog of tec-of${t.lenda?" tec-lenda-l":t.q>=80?" tec-a":""}" data-a="tecver" data-v="c:${cid}" role="button"><div class="jfoto tec-jf">${tecRosto(t.n,52)}<span class="posb tec-pos">TÉC</span></div>
+  return `<div class="jog of tec-of${tecCardCls(t)}" data-a="tecver" data-v="c:${cid}" role="button"><div class="jfoto tec-jf">${tecRosto(t.n,52)}<span class="posb tec-pos">TÉC</span></div>
     <div class="nm"><b>${esc(t.n)}</b><span>${t.interino?"Interino":`Nível ${nivelTec(t.q)}`} · ${efTxt}${np?` · ${np} passiva${np>1?"s":""}`:""}</span><span class="tec-ver">Ver perfil ›</span></div>
     <div class="ov num">${t.q}</div></div>`;
 }
