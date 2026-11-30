@@ -5404,7 +5404,7 @@ function abrirSeletorCor(inp){
 }
 document.addEventListener("click",ev=>{const i=ev.target.closest&&ev.target.closest('input[type="color"]');if(!i)return;ev.preventDefault();abrirSeletorCor(i)},true);
 /* app instalado: confere se o site tem versão nova e recarrega (o número é trocado pelo publicar-site.sh) */
-const VERSAO="1795986817";
+const VERSAO="1795998807";
 function versaoOk(){if(CARGA.verOk)return;CARGA.verOk=true;if(abertura&&CARGA.intro)render()} // 02/11: a logo só aparece depois de conferir a versão (sem logo dobrada)
 function checarVersao(){
   if(VERSAO.startsWith("__")||!/^https?:/.test(location.protocol)){versaoOk();return}
@@ -7212,7 +7212,7 @@ const NATAL=[
  {k:"r9",nome:"Time dos Sonhos de Ronaldo",sigla:"R9",sub:"O time perfeito escolhido por Ronaldo Fenômeno",form:"4-3-3",est:"of",tec:"Ronaldo Fenômeno",tq:95,c1:"#111827",c2:"#ffd23f",escR:null,dA:18,dD:16,posse:.04,jog:R9_SEL.jog,
   dica:"O time mais forte do evento. Feche a zaga quando estiver ganhando.",
   des:[["cs",0,"Terminar a partida sem sofrer gols",150],["v",0,"Vencer a partida",150],["gf",3,"Marcar pelo menos 3 gols",125]]},
- {k:"barca",nome:"Barcelona de Messi",sigla:"BAR",sub:"Campeão da Champions 2010/11 · final contra o Manchester United (3 × 1)",form:"4-3-3",est:"eq",tec:"Pep Guardiola",tq:96,c1:"#a50044",c2:"#004d98",escR:"Barcelona",dA:11,dD:12,posse:.06,
+ {k:"barca",nome:"Barcelona (2011)",sigla:"BAR",sub:"Campeão da Champions 2010/11 · final contra o Manchester United (3 × 1)",form:"4-3-3",est:"eq",tec:"Pep Guardiola",tq:96,c1:"#a50044",c2:"#004d98",escR:"Barcelona",dA:11,dD:12,posse:.06,
   jog:[["Víctor Valdés","GOL",95,29,"ESP"],["Éric Abidal","LAT",94,31,"FRA"],["Gerard Piqué","ZAG",95,24,"ESP"],["Javier Mascherano","ZAG",95,26,"ARG"],["Daniel Alves","LAT",96,28,"BRA"],
    ["Sergio Busquets","VOL",95,22,"ESP"],["Xavi","MEI",98,31,"ESP"],["Andrés Iniesta","MEI",98,27,"ESP"],["David Villa","ATA",96,29,"ESP"],["Lionel Messi","ATA",99,23,"ARG"],["Pedro","ATA",95,23,"ESP"]],
   dica:"Eles ficam com a bola. Use o comando “Domina o meio-campo!” e uma formação com mais meias.",
@@ -7227,7 +7227,7 @@ const NATAL=[
    ["Gilberto Silva","VOL",95,25,"BRA"],["Kléberson","VOL",94,23,"BRA"],["Ronaldinho Gaúcho","MEI",96,22,"BRA"],["Rivaldo","ATA",97,30,"BRA"],["Ronaldo Fenômeno","ATA",98,25,"BRA"]],
   dica:"Contra-ataque mortal pelas laterais. Mande no meio-campo e comece pressionando.",
   des:[["posse",60,"Terminar com pelo menos 60% de posse de bola",100],["gf1",2,"Marcar pelo menos 2 gols no 1º tempo",125],["semDe","Ronaldo Fenômeno","Não sofrer gol do Ronaldo Fenômeno",50]]},
- {k:"real",nome:"Real Madrid de CR7",sigla:"RMA",sub:"Campeão da Champions 2016/17 · final contra a Juventus (4 × 1)",form:"4-3-1-2",est:"eq",tec:"Zinédine Zidane",tq:92,c1:"#ffffff",c2:"#febe10",escR:"Real Madrid",dA:12,dD:9,posse:0,
+ {k:"real",nome:"Real Madrid (2017)",sigla:"RMA",sub:"Campeão da Champions 2016/17 · final contra a Juventus (4 × 1)",form:"4-3-1-2",est:"eq",tec:"Zinédine Zidane",tq:92,c1:"#ffffff",c2:"#febe10",escR:"Real Madrid",dA:12,dD:9,posse:0,
   jog:[["Keylor Navas","GOL",95,30,"CRC"],["Marcelo","LAT",95,29,"BRA"],["Sergio Ramos","ZAG",96,31,"ESP"],["Raphaël Varane","ZAG",95,24,"FRA"],["Dani Carvajal","LAT",94,25,"ESP"],
    ["Casemiro","VOL",95,25,"BRA"],["Toni Kroos","MEI",96,27,"GER"],["Luka Modrić","MEI",96,31,"CRO"],["Isco","MEI",95,25,"ESP"],["Karim Benzema","ATA",95,29,"FRA"],["Cristiano Ronaldo","ATA",98,32,"POR"]],
   dica:"Letal no contra-ataque e na bola aérea. Cuidado com o Cristiano Ronaldo no fim do jogo.",
@@ -7297,7 +7297,8 @@ const NATAL_ESC={r9:"img/natal-esc-r9.png",bra70:"img/natal-esc-bra70.png",bra02
 function natalEscudo(T){if(NATAL_ESC[T.k])return {img:NATAL_ESC[T.k]};const ei=T.escR&&typeof ESCUDOS_IMG!=="undefined"&&ESCUDOS_IMG[T.escR];return ei?{img:ei}:{forma:2,estampa:T.k==="r9"?0:9,c1:T.c1,c2:T.c2,c3:T.k==="r9"?"#ffd23f":"#002776"}}
 function natalEsc(T,px){return escudoSVG(natalEscudo(T),T.sigla,px,T.sigla)}
 /* 28/11: modos Fácil (força de Série A, Lionetas pela metade, progresso em perfil().natalF) e Difícil (perfil().natal, abre com os 15 do Fácil) */
-const NATAL_FACIL_X=1.15; // 29/11: Fácil 15% acima da média da Série A
+/* 29/11: Fácil = média da Série A; ciclo de 7 partidas no Fácil: 3 normais, 1 forte (+25%), 2 normais, 1 forte, e recomeça */
+const NATAL_FORTE=1.25,natalFacilForte=()=>{const k=((perfil().natal||{}).jf||0)%7;return k===3||k===6};
 function natalFacilOk(){try{if((conta()&&conta().id==="7HMHTR")||localStorage.getItem("fut-dev")==="1")return true}catch(e){}return natalTotal("f")>=15} // 28/11: Carlos testa o Difícil sem trancar
 function natalModo(){return perfil().natalModo==="d"&&natalFacilOk()?"d":"f"}
 function natalFeitos(k,m){m=m||natalModo();const P=perfil(),N=(m==="d"?P.natal:P.natalF)||{};return N[k]||[0,0,0]}
@@ -7339,13 +7340,13 @@ function natalMontar(i,dj){const T=NATAL[i];if(!T)return "Time não encontrado."
   const modo=natalModo();let dEv=evDia;
   if(modo==="f"){ // Fácil: ataque e defesa = média dos times da 1ª divisão (Série A no Brasil)
     const L=G.tiers[0].map(id=>G.clubs[id]).filter(x=>x&&!x.user);let sa=0,sd=0;L.forEach(x=>{const f=forcas(x.id);sa+=f.att;sd+=f.def});
-    c.evA=sa/L.length*NATAL_FACIL_X-eF.att;c.evD=sd/L.length*NATAL_FACIL_X-eF.def;dEv="normal"}
+    const X=natalFacilForte()?NATAL_FORTE:1;c.evA=sa/L.length*X-eF.att;c.evD=sd/L.length*X-eF.def;dEv=X>1?"insp":"normal"}
   else{c.evA=uF.def-eF.att+T.dA+5;c.evD=uF.att-eF.def+T.dD;dEv="insp"} // Difícil: sempre inspirado (28/11)
   G.amgM={tipo:"A",h:uid,a:AMG_CID,neutro:true,ko:false,econ:eRec(userTier()),rot:`🎄 Feliz Natal · ${modo==="f"?"Fácil":"Difícil"} · ${T.nome}`,ev:T.k,evModo:modo,evDes:dj>=0?dj:null,evDia:dEv,evDest:NATAL_DEST[T.k]};
   tocou();salvar();return null}
 function concluirNatal(){const V=G.live,T=NATAL.find(t=>t.k===V.m.ev),st=natalStats(V),P=perfil(),modo=V.m.evModo||"d",PK=modo==="d"?"natal":"natalF";P.natal=P.natal||{};P[PK]=P[PK]||{};
   const fe=(P[PK][T.k]||[0,0,0]).slice(),antes=natalTotal(modo),novos=[],feitos=[]; // feitos = cumpridos nesta partida (dão Lionetas toda vez); novos = 1ª vez (progresso)
-  const so=V.m.evDes;T.des.forEach((d,j)=>{if((so==null||so===j)&&natalEstado(d,st,true)===2){feitos.push(j);if(!fe[j]){fe[j]=1;novos.push(j)}}});P[PK][T.k]=fe;P.natal.j=(P.natal.j||0)+1;P.natal.jt=P.natal.jt||{};P.natal.jt[T.k]=(P.natal.jt[T.k]||0)+1; // jogos contra cada time (o 1º é sempre com o time inspirado)
+  const so=V.m.evDes;T.des.forEach((d,j)=>{if((so==null||so===j)&&natalEstado(d,st,true)===2){feitos.push(j);if(!fe[j]){fe[j]=1;novos.push(j)}}});P[PK][T.k]=fe;P.natal.j=(P.natal.j||0)+1;if(modo==="f")P.natal.jf=(P.natal.jf||0)+1;P.natal.jt=P.natal.jt||{};P.natal.jt[T.k]=(P.natal.jt[T.k]||0)+1; // jogos contra cada time (o 1º é sempre com o time inspirado)
   const xp=XP_AMG[st.gf>st.gs?"v":st.gf<st.gs?"d":"e"]+novos.length*30,bonus=novos.length&&fe.every(Boolean)?natalLi(NATAL_BONUS,modo):0,moedas=feitos.reduce((a,j)=>a+natalLi(T.des[j][3]||0,modo),0)+bonus;
   P.lioneta=(P.lioneta||0)+moedas;P.natalGanho=(P.natalGanho||0)+moedas;
   let emb=0;if(natalTotal("d")>=15&&!P.natalEmb){P.natalEmb=1;emb=1} // completou os 15: emblema Lenda do Natal
