@@ -5444,7 +5444,7 @@ function abrirSeletorCor(inp){
 }
 document.addEventListener("click",ev=>{const i=ev.target.closest&&ev.target.closest('input[type="color"]');if(!i)return;ev.preventDefault();abrirSeletorCor(i)},true);
 /* app instalado: confere se o site tem versão nova e recarrega (o número é trocado pelo publicar-site.sh) */
-const VERSAO="1796130444";
+const VERSAO="1796156709";
 function versaoOk(){if(CARGA.verOk)return;CARGA.verOk=true;if(abertura&&CARGA.intro)render()} // 02/11: a logo só aparece depois de conferir a versão (sem logo dobrada)
 function checarVersao(){
   if(VERSAO.startsWith("__")||!/^https?:/.test(location.protocol)){versaoOk();return}
@@ -7317,9 +7317,9 @@ const NATAL_LOJA=[ // 29/11: preços e ordem novos
  {k:"foto",n:"Foto do Messi para o perfil",d:"Foto especial de Natal do Messi para usar no seu perfil e no ranking.",p:300,img:"img/avatar-messi2.webp"},
  {k:"pts",n:"10 pontos de atributo",d:"10 pontos de treino para distribuir nos seus jogadores.",p:500,pimg:"img/pac-atr.webp"},
  {k:"lenda",n:"Pacote Lenda",d:"Um jogador lenda aleatório para o seu time.",p:750,pac:"ouro",pimg:"img/pac-lenda.webp"},
- {k:"tec",n:"Técnico lenda aleatório",d:"Um técnico lenda aleatório assume o seu time. Atenção: o técnico atual vai embora (sem multa).",p:1000,pac:"tec",pimg:"img/pac-tec-lenda.webp"},
+ {k:"tec",n:"Técnico lenda aleatório",d:"Um técnico lenda aleatório assume o seu time. Atenção: o técnico atual vai embora (sem multa).",p:1000,pac:"tec",pimg:"img/pac-tec-lenda.webp?v=2"},
  {k:"prime",n:"Pacote Prime",d:"Um craque Prime aleatório dos times do evento, no auge, para o seu time.",p:1500,pac:"prime",pimg:"img/pac-prime.webp"},
- {k:"tecprime",n:"Técnico Prime",d:"Um dos 7 maiores técnicos da história, com 3 passivas únicas. Atenção: o técnico atual vai embora (sem multa).",p:2000,pac:"tec",pimg:"img/pac-tec-prime.webp"}];
+ {k:"tecprime",n:"Técnico Prime",d:"Um dos 7 maiores técnicos da história, com 3 passivas únicas. Atenção: o técnico atual vai embora (sem multa).",p:2000,pac:"tec",pimg:"img/pac-tec-prime.webp?v=2"}];
 function modalNatalLoja(){const sal=lionetas(),P=perfil();
   modal(`<div class="nt nt-loja"><div class="nt-saldo">${icoLioneta(54)}<div><small>Suas Lionetas</small><b class="num">${sal}</b></div></div>${ntCab("Troque suas Lionetas","Loja do Evento","","sacola")}
     <div class="nt-loja-g">${NATAL_LOJA.map(it=>{const ja=it.k==="foto"&&P.avNatal,pode=!ja&&sal>=it.p;
