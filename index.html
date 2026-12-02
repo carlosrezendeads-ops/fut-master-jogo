@@ -4691,6 +4691,7 @@ setInterval(()=>{if(document.visibilityState!=="visible"||!G||!G.user||VIVO||G.l
 /* FUT Master Assistente (04/11): lista de novidades na caixa de entrada de todos (1 vez por perfil).
    Nova leva = novo item NO COMEÇO de NOVIDADES (a cada 3+ novidades ou quando o Carlos pedir). Quem nunca recebeu ganha só a mais recente. */
 const NOVIDADES=[
+ {id:"n6",itens:["🎄 O Evento de Natal chegou! Entre em Mini Jogos e participe","🎮 Mini Jogos liberados para todos: Jornada de Craque, Leilão FUT Master e Quiz do Dia (em Jogar > Mini Jogos)","🏟️ Aba Clube nova em abinhas: Clube, Time, Identidade e História (dá para deslizar)","👕 Loja do Torcedor: escolha o preço da camisa e veja as vendas do mês subindo ao vivo. Lançou modelo novo no mês? Vende mais!","🎟️ Bilheteria: escolha o preço do ingresso. Time mal? O Wagner dá a dica","⭐ Patrocinador Prime: craque Prime traz marca forte que paga 80% do salário dele"]},
  {id:"n5",ini:Date.UTC(2026,11,24,3),itens:["🎅 Natal especial: hoje e amanhã (24 e 25/12) as Lionetas do evento valem em DOBRO","🍗 Ceia dos Craques: enfrente a seleção com os melhores dos 5 times do evento, de gorro de Papai Noel. Vença e ganhe Lionetas + emblema dourado (só 24 e 25/12)"]},
  {id:"n4",ini:Date.UTC(2026,11,1,3),itens:["🎄 O Evento de Natal chegou! Entre em Mini Jogos e participe","⚽ Feliz Natal com Lionel Messi: enfrente 5 times lendários (Barcelona 2011, Brasil 1970, Brasil 2002, Real Madrid 2017 e o Time dos Sonhos do Ronaldo)","🎲 Toque em Jogar no evento: o jogo sorteia o time e um desafio valendo Lionetas","🛍️ Loja do Evento: troque Lionetas por foto do Messi, pontos, pacote Lenda, técnico lenda, jogador Prime e Técnico Prime","🏅 Emblemas: vermelho no modo Fácil e roxo (Prime) no modo Difícil","⏳ O evento vai até 01/01/2027. Entre em Jogar > Mini Jogos"]},
  {id:"n3",itens:["🎮 Amistoso ao vivo com pré-jogo: arrume o time, aperte Jogar e espere o amigo ficar Pronto!","⏸️ Pausa ao vivo com Voltar à partida → Pronto! e Editar time","💬 Chat com o adversário durante o amistoso ao vivo, com recados rápidos","🔁 Jogar novamente: revanche na hora, no fim do amistoso ao vivo"]},
@@ -5582,7 +5583,7 @@ function abrirSeletorCor(inp){
 }
 document.addEventListener("click",ev=>{const i=ev.target.closest&&ev.target.closest('input[type="color"]');if(!i)return;ev.preventDefault();abrirSeletorCor(i)},true);
 /* app instalado: confere se o site tem versão nova e recarrega (o número é trocado pelo publicar-site.sh) */
-const VERSAO="1796172848";
+const VERSAO="1796174078";
 function versaoOk(){if(CARGA.verOk)return;CARGA.verOk=true;if(abertura&&CARGA.intro)render()} // 02/11: a logo só aparece depois de conferir a versão (sem logo dobrada)
 function checarVersao(){
   if(VERSAO.startsWith("__")||!/^https?:/.test(location.protocol)){versaoOk();return}
@@ -10479,7 +10480,7 @@ function telaEstrelato(){reLer();const c=RE.car;
 function reAcao(a,v){reLer();const c=RE.car;
   switch(a){
     case "re_breve":toast("Jornada de Craque: em breve!");return;
-    case "re_abrir":if(!reLiberado()){toast("Jornada de Craque: em breve!");return}aba="estrelato";RE_VER=null;RE_CAPA=1;break;
+    case "re_abrir":if(!mjLib()){toast("Jornada de Craque: em breve!");return}aba="estrelato";RE_VER=null;RE_CAPA=1;break;
     case "re_capaok":RE_CAPA=0;window.scrollTo(0,0);break;
     case "re_sair":aba="jogar";RE_VER=null;if(RE.car){delete RE.car;reSalvar()}REW=null;break; // 17/11: saiu do modo = recomeça do zero
     case "re_rosto":reLerCampos();REW.rf=((REW.rf||0)+(+v)+(ROSTOS.n||50))%(ROSTOS.n||50);break;
@@ -10513,6 +10514,7 @@ function reAcao(a,v){reLer();const c=RE.car;
   }
   reSalvar();render();window.scrollTo(0,0)}
 /* 10/11: Rumo ao Estrelato liberado só para o Carlos (conta 7HMHTR ou aparelho com ?dev=carlos) até ficar pronto */
+const mjLib=()=>true; // 01/12: Mini Jogos (Jornada, Leilão e Quiz) liberados para todos
 function reLiberado(){try{return (conta()&&conta().id==="7HMHTR")||localStorage.getItem("fut-dev")==="1"||location.protocol==="file:"}catch(e){return false}}
 /* ---------- Quiz do Dia (11/11): 3 perguntas por dia (fácil, média, difícil), 10 s cada; errou/saiu = acabou. Caixa bronze/prata/ouro.
    QUIZ: [nível 1-4 (1ª pergunta fácil/média, 2ª difícil, 3ª muito difícil), pergunta, CERTA, errada, errada, errada, tema b=Brasil/c=Copa e Champions/o=outros] (as respostas são embaralhadas na tela) */
@@ -11336,7 +11338,7 @@ function quizPremioHTML(pr){if(!pr)return "";
   return `<div class="qz-premio ${pr.t}">${nm}</div>`}
 function caixaHTML(tipo,grande){return `<div class="qz-caixa ${tipo}${grande?" grande":""}"${grande?' data-a="qz_abrir" role="button" aria-label="Abrir a caixa"':""}><i class="cx-luz"></i><img class="cx-img" src="img/cx-${tipo}.png" alt="">${grande?'<i class="cx-p"></i><i class="cx-p"></i><i class="cx-p"></i><i class="cx-p"></i><i class="cx-p"></i><i class="cx-p"></i>'+CX_RAIOS.map(([x,y,r,d])=>`<i class="cx-r" style="left:${x}%;top:${y}%;--r:${r}deg;--d:${d}s"></i>`).join("")+'<i class="cx-nuc"></i>':""}</div>`}
 const CX_RAIOS=[[50,22,0,.1],[22,40,-60,.5],[78,42,60,.3],[30,70,-130,.8],[70,72,130,.6],[50,52,-20,1],[15,62,-95,1.2],[86,60,95,1.1],[42,30,-25,1.4],[62,36,30,1.5]]; // 17/11: raios de luz saindo da caixa ao abrir (x%,y%,ângulo,atraso)
-function telaQuiz(){if(!reLiberado()){aba="jogar";return telaInicio()}const q=quizEstado(),jog=q.fase==="jogando";
+function telaQuiz(){if(!mjLib()){aba="jogar";return telaInicio()}const q=quizEstado(),jog=q.fase==="jogando";
   const cxPend=q.caixa&&!q.aberta; // 17/11: com caixa para abrir não tem como sair da tela
   let h=`<div class="qz"><div class="qz-topo">${jog||cxPend?"<span></span>":`<button class="re-tb" data-a="aba" data-v="jogar">‹ Jogar</button>`}<b class="qz-tit">🧠 Quiz do Dia</b><span></span></div>`;
   if(q.caixa&&!q.aberta){const n=q.pend?q.acAnt:q.ac;
@@ -11357,14 +11359,14 @@ function telaQuiz(){if(!reLiberado()){aba="jogar";return telaInicio()}const q=qu
 function quizAcao(a,v){switch(a){
   case "qz_reset":if(!reLiberado())return;QZ.on=false;QZ.mostrar=0;clearInterval(QZ.tm);perfil().quiz={};salvar();toast("Quiz zerado. Pode jogar de novo!");break;
   case "qz_breve":toast("Quiz do Dia: em breve!");return;
-  case "qz_abrir_modo":if(!reLiberado()){toast("Quiz do Dia: em breve!");return}aba="quiz";window.scrollTo(0,0);break;
+  case "qz_abrir_modo":if(!mjLib()){toast("Quiz do Dia: em breve!");return}aba="quiz";window.scrollTo(0,0);break;
   case "qz_comecar":QZ.mostrar=0;quizComecar();break;
   case "qz_ok":QZ.mostrar=0;break;
   case "qz_resp":quizResponder(+v);return;
   case "qz_abrir":quizAbrir();return}
   render()}
 setInterval(()=>{const el=document.getElementById("qz-relogio");if(el)el.textContent=fmtRelogio(Math.max(0,quizMeiaNoite()-Date.now()))},1000);
-function cartaoQuiz(){if(!reLiberado())return modoBanner("quiz","Quiz do Dia","qz_breve","",1);const q=quizEstado(),pend=q.caixa&&!q.aberta,feito=q.fase==="fim"&&!pend;
+function cartaoQuiz(){if(!mjLib())return modoBanner("quiz","Quiz do Dia","qz_breve","",1);const q=quizEstado(),pend=q.caixa&&!q.aberta,feito=q.fase==="fim"&&!pend;
   return modoBanner("quiz","Quiz do Dia","qz_abrir_modo",pend?`<img class="qz-cxmini" src="img/cx-${q.caixa}.png" alt=""> Sua caixa de ${q.caixa} está esperando! 🎁`:feito?`✓ Feito hoje: ${q.ac||0} acerto${q.ac===1?"":"s"} · volta à meia-noite`:"",0,pend?" pulsa":"")}
 /* ===== LEILÃO FUT MASTER (20/11) — plano em Leilao/plano.md. Aba "leilao", ações "lei_*" em leiAcao, estado LEI (só na memória).
    Fluxo: capa → modo (máquina/amigos) → nº de competidores → nome do time + formação → sala (tutorial 1ª vez) → leilão → partidas → campeão. ===== */
@@ -11641,7 +11643,7 @@ function leiFim(){leiPagar();const cs=LEI.cs,cl=leiClass(),p=LEI.minha,pr=LEI_PR
     <div class="lei-dsts">${dest("⚽","Artilheiro",art&&cs[art.c].slots[art.k][0],art&&`${leiE(art.v,"gol","gols")} · ${cs[art.c].time}`)}${dest("⭐","Mais vezes craque",crq&&cs[crq.c].slots[crq.k][0],crq&&`${crq.v}× · ${cs[crq.c].time}`)}${dest("🧤","Melhor defesa",cs[def].time,leiE(cs[def].gc,"gol sofrido","gols sofridos"))}</div>
     <h3 class="lei-h">Classificação final</h3>${leiTabela(1)}
     <button class="lei-prox" data-a="lei_denovo">🔨 Jogar de novo</button><button class="lei-sair2" data-a="lei_sair">Sair</button></div>`}
-function telaLeilao(){if(!reLiberado()&&!LEI_ON&&!LEI.online){aba="jogar";return telaInicio()}const F=LEI.fase;
+function telaLeilao(){if(!mjLib()&&!LEI_ON&&!LEI.online){aba="jogar";return telaInicio()}const F=LEI.fase;
   if(F==="capa")return `<div class="lei-capa"><div class="lei-art"><img src="img/leilao-capa.jpg" alt="Leilão FUT Master"><button class="lei-hs ir" data-a="lei_jogar" aria-label="Jogar"><img src="img/leilao-botao.png" alt=""><i class="bt-luz" style="--m:url(img/leilao-botao.png)"></i></button></div><button class="re-tb lei-volta" data-a="aba" data-v="jogar">‹ Jogar</button></div>`;
   const topo=(tit,volta)=>`<div class="re-topo lei-topo">${volta?`<button class="re-tb" data-a="${volta}">‹ Voltar</button>`:"<span></span>"}<b class="re-tit">${tit||""}</b><span></span></div>`;
   let h=`<div class="lei${F==="sala"||F==="leilao"?" sala":""}">`;
@@ -11750,7 +11752,7 @@ function leiAcaoOn(a,v){const O=LEI_ON;
 function leiAcao(a,v){const ti=document.getElementById("lei-time");if(ti)LEI.time=ti.value;if(leiAcaoOn(a,v))return;
   switch(a){
   case "lei_breve":toast("Leilão FUT Master: em breve!");return;
-  case "lei_abrir":if(!reLiberado()){toast("Leilão FUT Master: em breve!");return}if(!LEI.cs||LEI.fase==="fim")LEI={fase:"capa"};aba="leilao";window.scrollTo(0,0);break;
+  case "lei_abrir":if(!mjLib()){toast("Leilão FUT Master: em breve!");return}if(!LEI.cs||LEI.fase==="fim")LEI={fase:"capa"};aba="leilao";window.scrollTo(0,0);break;
   case "lei_capa":LEI.fase="capa";break;
   case "lei_jogar":case "lei_modo":LEI.fase="modo";break;
   case "lei_amigos":toast("Jogar com amigos: em breve! 👥");return;
@@ -11778,14 +11780,14 @@ function leiProxPartida(){LEI.mi++;if(LEI.mi>=LEI.meus.length){leiAcao("lei_fim"
   const mi=LEI.mi,[r,k]=LEI.meus[mi],jg=LEI.rods[r][k],vale=()=>LEI.fase==="partida"&&LEI.mi===mi;LEI.fase="partida";window.scrollTo(0,0);
   const ir=()=>{if(!vale())return;if(!leiAdvPronto(jg)){LEI.sim="espera";render();setTimeout(ir,1500);return}LEI.sim=1;render();
     setTimeout(()=>{if(!vale())return;leiAte(r);LEI.sim=0;render();const e=jg.a===0?0:1,gs=[jg.ga,jg.gb];if(gs[e]>gs[1-e]){try{somVitoria();vibrar("premio")}catch(x){}}},2600)};ir()}
-function cartaoLeilao(){if(!reLiberado())return modoBanner("leilao","Leilão FUT Master","lei_breve","",1);
+function cartaoLeilao(){if(!mjLib())return modoBanner("leilao","Leilão FUT Master","lei_breve","",1);
   return modoBanner("leilao","Leilão FUT Master","lei_abrir",LEI.cs&&LEI.fase!=="fim"&&LEI.fase!=="capa"?"🔨 Leilão em andamento · toque para voltar":"")}
 
 /* cards dos modos com a arte do Carlos (21/11): img/modo-<nome>.jpg 1000x~120 (faixa fina, 21/11); info = faixa embaixo (opcional) */
 function modoBanner(nome,alt,a,info,bloq,extra){return `<button class="modo-ban${bloq?" bloq":""}${extra||""}" data-a="${a}"><img src="img/modo-${nome}.jpg" alt="${alt}"><i class="modo-ban-luz" style="--d:${{jornada:0,leilao:1.3,quiz:2.6}[nome]||0}s"></i>${info?`<span class="modo-ban-info">${info}</span>`:""}${bloq?'<span class="modo-ban-cad">🔒 Em breve</span>':""}</button>`}
 /* 23/11: Mini Jogos e Eventos fechados num botão; tocando, abre uma faixa com cards verticais (capas) que rola de lado */
 let MJ_ABERTO=false;
-function cartaoModos(){reLer();const c=RE.car,lib=reLiberado(),q=lib?quizEstado():{},pend=q.caixa&&!q.aberta,qfeito=q.fase==="fim"&&!pend;
+function cartaoModos(){reLer();const c=RE.car,lib=mjLib(),q=lib?quizEstado():{},pend=q.caixa&&!q.aberta,qfeito=q.fase==="fim"&&!pend;
   const itens=[
     natalAberto()&&{img:"img/natal-capa2.jpg",n:"Feliz Natal",tag:natalAcabou()?"ENCERRADO":"EVENTO",a:natalAcabou()?"ntentrar":"ntevento",ev:1,info:natalAcabou()?"Loja aberta para suas Lionetas":`⏳ Termina em ${natalFalta()}`},
     {img:"img/mj-jornada.jpg",n:"Jornada de Craque",a:lib?"re_abrir":"re_breve",bloq:!lib,info:lib&&c&&c.fase!=="fim"?`${c.nome} · ${c.idade} anos`:""},
